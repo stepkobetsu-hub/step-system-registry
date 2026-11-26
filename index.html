@@ -5193,6 +5193,31 @@ applyAssetInfo = function(item) {
   };
 })();
 </script>
+<script id="shuttaikun-download-links-20261126">
+(() => {
+  const installUrl = 'https://stepkobetsu-hub.github.io/step-system-registry/fire-install.html';
+  const apkUrl = 'https://stepkobetsu-hub.github.io/step-system-registry/downloads/Shuttaikun-Fire-v1.0.3.apk';
+  const previousCard = card;
+  card = function(item) {
+    const node = previousCard(item);
+    if (!isQrRegister(item)) return node;
+    const daily = node.querySelector('.daily-links');
+    if (!daily || daily.querySelector('.shuttaikun-download')) return node;
+    const group = el('div','shuttaikun-download');
+    group.style.cssText = 'margin:12px 0;padding:12px;border:1px solid #cfe4da;border-radius:10px;';
+    group.append(el('h3','','インストール版（Amazon Fire用）'));
+    group.append(linkRow('アプリのダウンロード・インストール案内',installUrl),linkRow('APKを直接ダウンロード',apkUrl));
+    const link = el('a','');
+    link.href = installUrl; link.target = '_blank'; link.rel = 'noopener noreferrer';
+    const img = el('img','');
+    img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=12&data='+encodeURIComponent(installUrl);
+    img.alt = '出退くん インストールページのQRコード'; img.width = 144; img.height = 144; img.loading = 'lazy';
+    link.append(img);
+    group.append(link,el('p','','タブレットでQRコードを読み取ると、インストール案内ページが開きます。'));
+    daily.append(group);
+    return node;
+  };
+})();
+</script>
 </body>
 </html>
-
