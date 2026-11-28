@@ -1935,3 +1935,43 @@ Yahoo宛ての生徒QR入退室・STEP配信通知をPostmarkに移行。本番Q
 - 年度の基準：毎年 **4月1日** で自動切り替え。2027年4月1日以降は **2027（今年度）／2026（昨年度）／2025（おととし）**。年度ラベルは表示のみ。保存する年度値、DBキー、生成PDF名は従来どおり4桁の数字を維持。
 - GitHub修正：DB [a5ec0b8](https://github.com/stepkobetsu-hub/seiseki-kanri/commit/a5ec0b8548fcc3da06a19c91657453a5c5b32252)、Android [45cfb05e](https://github.com/stepkobetsu-hub/seiseki-kanri/commit/45cfb05e6acf60948e918284132f20bbb2990e9b)、Web [10c2da5e](https://github.com/stepkobetsu-hub/seiseki-kanri/commit/10c2da5e9a8e380775014d1790ee792865af6196)、[ddc66e66](https://github.com/stepkobetsu-hub/seiseki-kanri/commit/ddc66e660e7bf12e42e2b67f9736000f750b1824)、[69618139](https://github.com/stepkobetsu-hub/seiseki-kanri/commit/696181399b45f3b3221dffbc699e086b2b17e5b6)。
 - 確認状況：GitHub mainのソース修正・コード再確認済み。Web公開実画面での表示、Android固定署名APKのビルド・最新配布への反映と端末での上書き・実機表示は未確認。**APKが新しく配布され利用端末で更新されるまでは、Android専用アプリには反映されない可能性がある**。既存のAPK配布・署名・QR導線は変更しない。
+
+
+## メガポン／メガポンTV：Androidキャストアプリの開発・配布記録（2026-11-28）
+
+既存のメガポン（保存用Web版・ブラウザ拡張）のカードへ、Android用「メガポンTV」の案内を統合。保存用のリンクは維持し、テレビ再生用APKと使い方を追加した。
+
+| 項目 | 内容 |
+| --- | --- |
+| アプリ名 | メガポンTV（MEGAの動画をテレビで見る） |
+| 最新版 | v0.4.1／versionCode 5／2026-11-28／専用アイコン入り |
+| パッケージ | jp.megapon.cast |
+| APK | [Megapon-TV-v0.4.1.apk](https://chatgpt.com/library?file_id=libfile_fde3_f-0ed792be57dc81918b117518a65a2f15_dfba575dab948191af48fcf49ad0757a&account_id=personal) |
+| インストール・操作案内 | [メガポンTV案内](https://stepkobetsu-hub.github.io/step-system-registry/megapon-tv-install.html) |
+| 接続先 | https://megapon-web-7d4k.onrender.com |
+| ソース | https://github.com/stepkobetsu-hub/megapon （非公開） |
+| Render | https://dashboard.render.com/web/srv-dc55kps9v7es7399c120 （My Workspace） |
+| 利用端末 | Android：Xiaomi 15T Pro。テレビ側：Google TV Streamer |
+| 保存元 | メガポンの履歴に依存せず、MEGA内の対象動画を参照。PCやMEGA公式アプリなどから保存した動画も対象 |
+| キャスト | Google Cast。スマホと受信機を同じWi-Fiへ接続。Fire TVは未対応 |
+| 再生操作 | 動画選択、フォルダー選択、検索、再生・一時停止・30秒早送り／戻し。次の選択時に前の動画を停止して準備・再生へ進む処理を実装 |
+| プレビュー | サムネイル・再生時間を順次取得。MEGA属性がなければサーバー内の部分取得で補い、取得できない項目は未取得表示 |
+| ログイン | 認証後はID・パスワード欄を非表示。期限付きセッションをAndroid Keystoreで暗号化保持。パスワードは保存しない |
+| ログアウト | 大きなボタンを廃止。右上の小さな「⋮」メニュー内へ移動し、実行確認を追加 |
+| 再生履歴 | 実際の再生中を確認した動画を新しい順に表示。画像・時間・再生日時付き。同じ動画は重複させず先頭へ移動。端末内最大100件。v0.4.0以降から記録 |
+| アイコン | 紺背景、白いテレビ、赤い再生マーク、水色のキャスト記号。Androidの丸型などのホーム画面表示に対応 |
+| 更新方法 | 同一署名の上書き更新を確認。v0.3.0以降の保存済みログイン、v0.4.0以降の再生履歴を保持。アンインストールすると端末内履歴等は消えるがMEGAの動画は消えない |
+| 仕様上の制約 | 初版対象はMP4・M4V・WebM。コーデック等で再生できない場合あり。再生用コピーを準備するため開始に待ち時間があり、MEGA転送量と一時ディスクを消費。サーバー休止・再起動や一時URLの期限で再生が止まる場合あり |
+| 確認状況 | Python21件、Android単体テスト10件、APKビルド・lint成功。生成APKのアイコン収録・同一署名での更新互換性を確認。ユーザー画面でv0.3.0の動画94件・サムネイル・時間表示を確認。再生開始と切替の改善はテレビ実機での確認継続。完了確認と混同しない |
+| APKサイズ | 6,964,401 bytes |
+| SHA-256 | 81dd26599b5af17298cc854baeb7724e965bd7c545c0463e94520612157afdd1 |
+
+### 変更履歴
+
+- v0.1.0：AndroidのMEGA動画一覧、Google TV Streamerへのキャスト、基本再生操作。
+- v0.2.0：手動削除なしの切替・連打抑止・接続待ち後の自動継続を実装。端末側の旧版利用の可能性が残り、改善確認を継続。
+- v0.3.0：版番号の表示、ログイン欄の非表示と保持、サムネイル・日本語の再生時間、停止応答待ち、版と段階だけの診断記録を追加。
+- v0.4.0：ログアウトを右上メニュー内へ移動し確認を追加。最近再生した動画の履歴ページ、再生日時・重複排除・端末内保存を追加。
+- v0.4.1：専用アイコンを含む更新用APKを生成し配布。元画像をアプリに組み込み、上書き更新用署名を確認。
+
+ログイン情報・MEGAのパスワード・セッショントークンは台帳に記録しない。保存用メガポンの既存Web版・拡張機能1.3.0の案内は変更しない。
