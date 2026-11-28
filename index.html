@@ -5219,5 +5219,97 @@ applyAssetInfo = function(item) {
   };
 })();
 </script>
+<script id="megapon-card-20261128">
+(() => {
+  const appUrl = "https://megapon-web-7d4k.onrender.com/";
+  const zipUrl = "https://drive.google.com/file/d/1oR-WAnnuVW1-s-9IuKTg0zEP-1CrsQki/view";
+  const androidUrl = "https://github.com/brave/brave-browser/releases/download/v1.102.48/Bravearm64Universal.apk";
+  const renderUrl = "https://dashboard.render.com/web/srv-dc55kps9v7es7399c120";
+  const record = {
+    ID: "megapon",
+    "システム名": "メガポン",
+    "正式名称": "メガポン（動画かんたんMEGA保存）",
+    "分類": "個人用",
+    "状態": "本番運用中",
+    "利用者": "所有者本人",
+    "概要": "保存が許可された動画を指定のMEGAフォルダーへ送る個人用アプリ。PCのChrome拡張、AndroidのBrave Nightly、Android・iPhone共通のWeb版があります。",
+    "利用者向けURL": appUrl,
+    "GitHub URL": "https://github.com/stepkobetsu-hub/megapon",
+    "保存基盤": "Render無料Webサービス（PWA・FastAPI・一時SQLite）＋ MEGAcmd ＋ MEGA",
+    "配布物": "PC・Android共通のブラウザ拡張 1.3.0（非共有のGoogle Drive）",
+    "認証・セッション": "動画の転送にはメガポンのログインが必要。拡張ZIPは配布元のGoogleアカウントでダウンロード。",
+    "確認日": "2026-11-28",
+  };
+  const isMegapon = item => item.ID === record.ID ||
+    /^メガポン(?:$|[\s（(])/.test(String(item["システム名"] || item["正式名称"] || ""));
+  CARD_ANCHORS.unshift(["メガポン", "megapon"]);
+  const organizeBefore = organizeEntryImport;
+  organizeEntryImport = function(items) {
+    const list = organizeBefore(items);
+    const index = list.findIndex(isMegapon);
+    if (index === -1) list.push({...record});
+    else list[index] = {...list[index], ...record};
+    return list;
+  };
+  const applyBefore = applyAssetInfo;
+  applyAssetInfo = function(item) {
+    const result = applyBefore(item);
+    return isMegapon(result) ? {...result, ...record} : result;
+  };
+  const dailyBefore = appendDailyLinks;
+  appendDailyLinks = function(item, article) {
+    if (!isMegapon(item)) {
+      dailyBefore(item, article);
+      return;
+    }
+
+    const section = el("section", "daily-links");
+    section.append(el("h3", "", "メガポンを開く・ダウンロード"));
+    function addLink(label, url, action) {
+      const row = linkRow(label, url);
+      row.querySelector(".open").textContent = action;
+      const address = el("span", "meta", url);
+      address.style.display = "block";
+      address.style.overflowWrap = "anywhere";
+      row.querySelector(".link-name").append(address);
+      section.append(row);
+    }
+    addLink("Web版（PC・Android・iPhone共通）", appUrl, "開く");
+    addLink("PC・Android共通 拡張機能 1.3.0（ZIP）", zipUrl, "ダウンロード");
+    addLink("Android向け Brave Nightly（ARM64・公式APK）", androidUrl, "ダウンロード");
+    section.append(
+      el("p", "meta", "PC：ZIPを展開し、Chromeの拡張機能画面で読み込みます。"),
+      el("p", "meta", "Android：Brave Nightlyで拡張機能を有効にして同じZIPを読み込みます。拡張機能のオプションからサイトを登録すると、ページ内の「メガポンで保存」を使えます。"),
+      el("p", "meta", "iPhone：Web版の「動画ファイルを選ぶ」から送れます。Safariの共有メニューからホーム画面に追加できます。"),
+    );
+    const open = el("a", "");
+    open.href = appUrl;
+    open.target = "_blank";
+    open.rel = "noopener noreferrer";
+    const qr = el("img", "");
+    qr.src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJQAAACUAQAAAABdRz15AAABKUlEQVR4nO2WMY7EMAwDR0F6+gf5/7P2B9QLdJB3qztcJZdrA4nggqApikkUv1def47ge8Z/GkTEykxW7nKslarQ8wTa5QzvBkIs2I/QAbxeaeVGPIOXFbXQGa+VIWj9dsmQXwb6MOtyhkftJUpl7dpDPIGM7GapOZ4byy4o1DSvGR5uJ4OLfWOP9WNvicJzPHDrJjfWAf0oubaOPqKf2sOuprcF9FQ/uglSudBUvxuyY8C8oqh8PJ6P3YjOK0BN8xrgXcDSSpH0pHSvr2FeeTkwz0p4ceC+Owt6Pnbk+0i+qHq3sT2eD9ordsfgAf+penT3LnnI735/31I9bBGa+u/+vNNPOybX8gk8oawkxv673t+3F1mLZ8NxoL+YDph24qwf8f2fZKLfD3UU4vJMy0RIAAAAAElFTkSuQmCC";
+    qr.alt = "スマホでメガポンWeb版を開くQRコード";
+    qr.width = 128;
+    qr.height = 128;
+    qr.loading = "lazy";
+    open.append(qr);
+    section.append(el("p", "meta", "スマホでWeb版を開く"), open);
+    addLink("Render 管理画面", renderUrl, "開く");
+    article.append(section);
+  };
+  const cardBefore = card;
+  card = function(item) {
+    const article = cardBefore(item);
+    if (isMegapon(item)) {
+      const icon = el("img", "teacher-portal-card-icon");
+      icon.src = appUrl + "static/icons/icon-192.png";
+      icon.alt = "";
+      icon.loading = "lazy";
+      article.querySelector(".card-title-wrap").prepend(icon);
+    }
+    return article;
+  };
+})();
+</script>
 </body>
 </html>
