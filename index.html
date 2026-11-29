@@ -5327,19 +5327,28 @@ applyAssetInfo = function(item) {
   };
 })();
 </script>
+<style>
+.season-schedule-group{margin:10px 0;padding:12px;border:1px solid #dbe7f4;border-radius:10px}
+.season-schedule-group h3{font-size:16px;margin:0 0 8px}
+.season-schedule-group.spring{background:#fff3f6;border-color:#f1b9cf}
+.season-schedule-group.summer{background:#fff7e6;border-color:#edc777}
+.season-schedule-group.winter{background:#edf5ff;border-color:#a9c9ee}
+</style>
 <script id="winter-teacher-schedule-20261129">
 (function(){
- const winterTitle='講師予定・冬休み出勤登録・冬休み時間割';
+ const title='講師予定・季節講習（春休み・夏休み・冬休み）出勤登録・時間割';
+ const summary='春期・夏期・冬期講習の講師出勤登録、管理画面、校舎別時間割を季節ごとに整理。冬期講習は12月6日（日）締切。';
+ const base='https://stepkobetsu-hub.github.io/teacher_schedule/';
  const previousOrganize=organizeEntryImport;
  organizeEntryImport=function(items){
   const list=previousOrganize(items);
   for(const item of list){
    if(!isTeacherSchedule(item))continue;
-   item['システム名']=winterTitle;
-   item['正式名称']='2026冬期講習・冬休み出勤管理・講師時間割（夏休み出勤登録の後継）';
-   item['概要']='冬期講習の講師出勤可能日登録・神領校／大手町校の校舎別集計・時間割担当欄への一括入力。12月6日（日）締切。';
-   item['利用者向けURL']='https://stepkobetsu-hub.github.io/teacher_schedule/winter_teacher.html';
-   item['管理者URL']='https://stepkobetsu-hub.github.io/teacher_schedule/winter_admin.html';
+   item['システム名']=title;
+   item['正式名称']='春休み 春期講習 春季講習 夏休み 夏期講習 夏季講習 冬休み 冬期講習 冬季講習 講師出勤管理 講師時間割';
+   item['概要']=summary;
+   item['利用者向けURL']=base+'winter_teacher.html';
+   item['管理者URL']=base+'winter_admin.html';
   }
   return list;
  };
@@ -5347,17 +5356,34 @@ applyAssetInfo = function(item) {
  card=function(item){
   const result=previousCard(item);
   if(!isTeacherSchedule(item))return result;
-  const title=result.querySelector('.card-title-wrap h2');
-  if(title)title.textContent=winterTitle;
-  const summary=result.querySelector('.summary');
-  if(summary)summary.textContent='冬期講習の出勤可能日登録・校舎別集計・担当欄への一括入力。12月6日（日）締切。';
+  const heading=result.querySelector('.card-title-wrap h2');
+  if(heading)heading.textContent=title;
+  const description=result.querySelector('.summary');
+  if(description)description.textContent=summary;
   const daily=result.querySelector('.daily-links');
   if(daily){
-   daily.querySelectorAll('.link-row').forEach(row=>row.remove());
-   daily.append(linkRow('講師用画面を開く（冬休み）','https://stepkobetsu-hub.github.io/teacher_schedule/winter_teacher.html'),linkRow('管理者用画面を開く（冬休み）','https://stepkobetsu-hub.github.io/teacher_schedule/winter_admin.html'),linkRow('Google Sheet（神領校：冬休み時間割）を開く','https://docs.google.com/spreadsheets/d/1a20-wWWmTgzXDR7J0cO2VNZUWE9o171GcO-708mLjnA/edit#gid=2026112901'),linkRow('Google Sheet（大手町校：冬休み時間割）を開く','https://docs.google.com/spreadsheets/d/1a20-wWWmTgzXDR7J0cO2VNZUWE9o171GcO-708mLjnA/edit#gid=2026112902'));
+   daily.replaceChildren(el('h3','','季節講習別メニュー'));
+   const addSeason=(key,label,note,links)=>{
+    const section=el('section','season-schedule-group '+key);
+    section.append(el('h3','',label),el('p','meta',note));
+    for(const [name,url] of links)section.append(linkRow(name,url));
+    daily.append(section);
+   };
+   addSeason('spring','🌸 春休み・春期講習','今後追加予定（未作成）',[]);
+   addSeason('summer','☀️ 夏休み・夏期講習（2026年）','夏期の登録画面・管理画面・時間割を保存。',[
+    ['講師用画面を開く（夏休み）',base+'teacher_app.html'],
+    ['管理者用画面を開く（夏休み）',base+'admin.html'],
+    ...TEACHER_TIMETABLE_LINKS.map(x=>[x.label,x.url])
+   ]);
+   addSeason('winter','❄️ 冬休み・冬期講習（2026年度・現在使用中）','12月6日（日）締切。',[
+    ['講師用画面を開く（冬休み）',base+'winter_teacher.html'],
+    ['管理者用画面を開く（冬休み）',base+'winter_admin.html'],
+    ['Google Sheet（神領校：冬休み時間割）を開く','https://docs.google.com/spreadsheets/d/1a20-wWWmTgzXDR7J0cO2VNZUWE9o171GcO-708mLjnA/edit#gid=2026112901'],
+    ['Google Sheet（大手町校：冬休み時間割）を開く','https://docs.google.com/spreadsheets/d/1a20-wWWmTgzXDR7J0cO2VNZUWE9o171GcO-708mLjnA/edit#gid=2026112902']
+   ]);
   }
   const body=result.querySelector('.card-body');
-  if(body){const note=el('section','group');note.append(el('h3','','【2026冬期講習・現行】'),el('p','meta','夏期の記録は保存済み。冬期は専用テーブルで分離。講師登録・集計は冬期画面を使用し、旧夏期転記APIは使用しない。冬期は管理者画面の「時間割へ一括入力」からGoogle本人限定の直接転記確認画面を開き、反映を確定する。コピー・貼り付け不要。旧貼り付けメニューは予備経路として保持。以下は夏期の運用履歴。'));body.prepend(note);}
+  if(body){const note=el('section','group');note.append(el('h3','','【2026冬期講習・現行】'),el('p','meta','夏期の記録は保存済み。冬期は専用テーブルで分離。冬期は専用の講師登録・集計画面を使用し、旧夏期転記APIは使用しない。冬期は管理者画面の「時間割へ一括入力」からGoogle本人限定の直接転記確認画面を開き、反映を確定する。コピー・貼り付け不要。旧貼り付けメニューは予備経路として保持。以下は夏期の運用履歴。'));body.prepend(note);}
   return result;
  };
 })();
