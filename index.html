@@ -103,7 +103,7 @@
     </section>
   </main>
   <div id="toast" class="toast hidden" role="status" aria-live="polite">URLをコピーしました</div>
-<script src="registry-search.js?v=20260928-words"></script>
+<script src="registry-search.js?v=20261130-winter"></script>
 <script>
 const GAS='https://script.google.com/macros/s/AKfycbypkUc0MqZ07E7pZRglNPeRM56WbCcuWaLpRzi9bVFcPklHDxaaLC7GfzG6ozTGCbEX/exec';
 const AUTH_KEY='stepStaffAppAuth';
@@ -5329,12 +5329,26 @@ applyAssetInfo = function(item) {
 </script>
 <script id="winter-teacher-schedule-20261129">
 (function(){
+ const winterTitle='講師予定・冬休み出勤登録・冬休み時間割';
+ const previousOrganize=organizeEntryImport;
+ organizeEntryImport=function(items){
+  const list=previousOrganize(items);
+  for(const item of list){
+   if(!isTeacherSchedule(item))continue;
+   item['システム名']=winterTitle;
+   item['正式名称']='2026冬期講習・冬休み出勤管理・講師時間割（夏休み出勤登録の後継）';
+   item['概要']='冬期講習の講師出勤可能日登録・神領校／大手町校の校舎別集計・時間割担当欄への一括入力。12月6日（日）締切。';
+   item['利用者向けURL']='https://stepkobetsu-hub.github.io/teacher_schedule/winter_teacher.html';
+   item['管理者URL']='https://stepkobetsu-hub.github.io/teacher_schedule/winter_admin.html';
+  }
+  return list;
+ };
  const previousCard=card;
  card=function(item){
   const result=previousCard(item);
   if(!isTeacherSchedule(item))return result;
   const title=result.querySelector('.card-title-wrap h2');
-  if(title)title.textContent='講師予定・冬休み出勤登録';
+  if(title)title.textContent=winterTitle;
   const summary=result.querySelector('.summary');
   if(summary)summary.textContent='冬期講習の出勤可能日登録・校舎別集計・担当欄への一括入力。12月6日（日）締切。';
   const daily=result.querySelector('.daily-links');
