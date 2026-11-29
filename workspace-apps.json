@@ -147,9 +147,9 @@
       "利用者向けURL": "**管理者QR登録:** https://stepkobetsu-hub.github.io/student-QR/student_qr_register.html<br>**講師QR作成:** https://stepkobetsu-hub.github.io/student-QR/teacher_qr_create.html<br>**塾生用QR:** https://stepkobetsu-hub.github.io/student-QR/my_qr.html<br>**タブレット読取:** https://step-checkin-edge-staging.stepkobetsu.workers.dev/legacy-tablet<br>**不達メール管理:** https://stepkobetsu-hub.github.io/student-QR/delivery_failures.html<br>**Apps Script本番:** https://script.google.com/macros/s/AKfycbw8L36Fj8SKtvNHQBi41FMqAPvDLGAdu1bbLxvd-78A8dFUOkWGnYRE-8PRNq7QZOl70w/exec"
     },
     {
-      "正式名称": "講師予定・夏休み出勤登録",
+      "正式名称": "講師予定・冬休み出勤登録・冬休み時間割",
       "状態": "本番使用中",
-      "利用者向けURL": "https://stepkobetsu-hub.github.io/teacher_schedule/teacher_app.html"
+      "利用者向けURL": "https://stepkobetsu-hub.github.io/teacher_schedule/winter_teacher.html"
     },
     {
       "正式名称": "請求システム",
