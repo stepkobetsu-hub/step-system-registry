@@ -1,9 +1,16 @@
 # STEPシステム資産管理台帳
 
-最終更新: 2026-11-13
+最終更新: 2026-11-29
 正式な資産管理ポータル: https://stepkobetsu-hub.github.io/step-system-registry/  
 管理リポジトリ: https://github.com/stepkobetsu-hub/step-system-registry  
 公開ブランチ: `main`（GitHub Pages、リポジトリ直下）
+
+## STEP配信システムの ChatGPT 連携（2026-11-29）
+
+- 状態: 実装レビュー待ち。本番反映・ChatGPT 接続は準備中。 [配信システムの実装 PR #11](https://github.com/stepkobetsu-hub/step-message-center/pull/11)
+- 対象: STEP 共通認証で認可されたスタッフによる授業未到着連絡。校舎と氏名で照合し、開始時刻・本文・マスク済み宛先・配信経路を表示して、明示承認後に送信する。
+- 構成: 非公開 GPT の Actions、Cloudflare Workers、既存の Apps Script と配信経路、アクセス制限付き監査シート。同じ生徒・授業の重複送信を防止する。
+- 本番反映時は現行 GAS の Postmark 分岐を保持して差分を適用し、架空データの環境で照合・承認・送信経路を検証する。鍵・トークン・監査保存先の識別子は台帳に記録しない。 [接続・運用手順](https://github.com/stepkobetsu-hub/step-message-center/blob/a73319f7e50242ba69a23ebd42460e1de67ad81c/docs/chatgpt-nonarrival.md)
 
 ## STEP配信とBrevo有料契約終了の確認（2026-11-08）
 
