@@ -5343,7 +5343,7 @@ applyAssetInfo = function(item) {
    daily.append(linkRow('講師用画面を開く（冬休み）','https://stepkobetsu-hub.github.io/teacher_schedule/winter_teacher.html'),linkRow('管理者用画面を開く（冬休み）','https://stepkobetsu-hub.github.io/teacher_schedule/winter_admin.html'),linkRow('Google Sheet（神領校：冬休み時間割）を開く','https://docs.google.com/spreadsheets/d/1a20-wWWmTgzXDR7J0cO2VNZUWE9o171GcO-708mLjnA/edit#gid=2026112901'),linkRow('Google Sheet（大手町校：冬休み時間割）を開く','https://docs.google.com/spreadsheets/d/1a20-wWWmTgzXDR7J0cO2VNZUWE9o171GcO-708mLjnA/edit#gid=2026112902'));
   }
   const body=result.querySelector('.card-body');
-  if(body){const note=el('section','group');note.append(el('h3','','【2026冬期講習・現行】'),el('p','meta','夏期の記録は保存済み。冬期は専用テーブルで分離。講師登録・集計は冬期画面を使用し、旧夏期転記APIは使用しない。冬期は管理者画面の「時間割へ一括入力」から転記データをコピーし、冬時間割の「❄️ 冬休み講習」→「講師担当欄へ一括入力」で確認して反映する。初回はGoogleのスクリプト実行許可が必要。以下は夏期の運用履歴。'));body.prepend(note);}
+  if(body){const note=el('section','group');note.append(el('h3','','【2026冬期講習・現行】'),el('p','meta','夏期の記録は保存済み。冬期は専用テーブルで分離。講師登録・集計は冬期画面を使用し、旧夏期転記APIは使用しない。冬期は管理者画面の「時間割へ一括入力」からGoogle本人限定の直接転記確認画面を開き、反映を確定する。コピー・貼り付け不要。旧貼り付けメニューは予備経路として保持。以下は夏期の運用履歴。'));body.prepend(note);}
   return result;
  };
 })();
