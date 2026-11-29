@@ -5336,14 +5336,14 @@ applyAssetInfo = function(item) {
   const title=result.querySelector('.card-title-wrap h2');
   if(title)title.textContent='講師予定・冬休み出勤登録';
   const summary=result.querySelector('.summary');
-  if(summary)summary.textContent='冬期講習の出勤可能日登録・校舎別集計。12月6日（日）締切。担当欄への直接転記は準備中。';
+  if(summary)summary.textContent='冬期講習の出勤可能日登録・校舎別集計・担当欄への一括入力。12月6日（日）締切。';
   const daily=result.querySelector('.daily-links');
   if(daily){
    daily.querySelectorAll('.link-row').forEach(row=>row.remove());
    daily.append(linkRow('講師用画面を開く（冬休み）','https://stepkobetsu-hub.github.io/teacher_schedule/winter_teacher.html'),linkRow('管理者用画面を開く（冬休み）','https://stepkobetsu-hub.github.io/teacher_schedule/winter_admin.html'),linkRow('Google Sheet（神領校：冬休み時間割）を開く','https://docs.google.com/spreadsheets/d/1a20-wWWmTgzXDR7J0cO2VNZUWE9o171GcO-708mLjnA/edit#gid=2026112901'),linkRow('Google Sheet（大手町校：冬休み時間割）を開く','https://docs.google.com/spreadsheets/d/1a20-wWWmTgzXDR7J0cO2VNZUWE9o171GcO-708mLjnA/edit#gid=2026112902'));
   }
   const body=result.querySelector('.card-body');
-  if(body){const note=el('section','group');note.append(el('h3','','【2026冬期講習・現行】'),el('p','meta','夏期の記録は保存済み。冬期は専用テーブルで分離。講師登録・集計は冬期画面を使用し、旧夏期転記APIは使用しない。直接転記は準備中。以下は夏期の運用履歴。'));body.prepend(note);}
+  if(body){const note=el('section','group');note.append(el('h3','','【2026冬期講習・現行】'),el('p','meta','夏期の記録は保存済み。冬期は専用テーブルで分離。講師登録・集計は冬期画面を使用し、旧夏期転記APIは使用しない。冬期は管理者画面の「時間割へ一括入力」から転記データをコピーし、冬時間割の「❄️ 冬休み講習」→「講師担当欄へ一括入力」で確認して反映する。初回はGoogleのスクリプト実行許可が必要。以下は夏期の運用履歴。'));body.prepend(note);}
   return result;
  };
 })();
