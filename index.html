@@ -5245,7 +5245,10 @@ applyAssetInfo = function(item) {
     "メガポンTV 機能": "動画・フォルダー選択、検索、サムネイルと再生時間、再生／一時停止／30秒送り・戻し、最近再生した動画の履歴（端末内100件）、ログイン保持。ログアウトは右上⋮内で確認付き。",
     "メガポンTV 状況": "試用版。再生開始・切替は実装と自動テストを確認。テレビ実機での改善確認は継続。",
     "認証・セッション": "メガポンのログインを使用。TV版は認証後に入力欄を隠し、期限付きセッションを端末内で暗号化して保持。APKは案内内のファイル画面から取得。拡張ZIPは同じChatGPTアカウントでダウンロード。本体からサイト設定を開くには拡張1.3.2以降を読み込み、Brave Nightlyで本体を再読み込みする。",
-    "確認日": "2026-11-28",
+    "確認日": "2026-11-30",
+    "保存用拡張1.3.2": "転送画面の「動画に戻る」で元の動画タブへ復帰（閉じた場合は元ページを開く）。「MEGAを開く」で保存先を表示。本体の「保存ボタンを表示するサイトの設定」から拡張の設定画面を開く。",
+    "公開確認": "2026-11-30 Render deploy dep-dc6jbde7bikc73el58g0 がlive。commit 8431cfa70d7cc70f46b9c6631517c5b38c450fe0。本番HTMLの設定ボタンとラベルを取得確認。スマホ実機での設定画面遷移は未確認。",
+    "Render接続復旧": "GitHub保護措置後の連携切断でソース取得に失敗。所有者がRender Settings→Build→Sourceで同じmegapon・main・Dockerを選び直した後、公開成功。認証情報は記録しない。",
   };
   const isMegapon = item => item.ID === record.ID ||
     /^メガポン(?:$|[\s（(])/.test(String(item["システム名"] || item["正式名称"] || ""));
@@ -5292,6 +5295,7 @@ applyAssetInfo = function(item) {
     section.append(el("h3", "", "メガポン｜MEGAへ保存する"));
     addLink("Web版（PC・Android・iPhone共通）", appUrl, "開く");
     addLink("PC・Android共通 拡張機能 1.3.2（ZIP）", zipUrl, "ダウンロード");
+    section.append(el("p", "meta", "2026/11/30更新：拡張1.3.2を読み込み、Brave Nightlyで本体を再読み込みすると「保存ボタンを表示するサイトの設定」からサイトを登録できます。転送画面に「動画に戻る」「MEGAを開く」を追加。本体への公開成功を確認済み。"));
     addLink("Android向け Brave Nightly（ARM64・公式APK）", androidUrl, "ダウンロード");
     section.append(
       el("p", "meta", "PC：ZIPを展開し、Chromeの拡張機能画面で読み込みます。"),

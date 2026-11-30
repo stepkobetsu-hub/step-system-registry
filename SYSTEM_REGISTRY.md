@@ -1982,3 +1982,16 @@ Yahoo宛ての生徒QR入退室・STEP配信通知をPostmarkに移行。本番Q
 - v0.4.1：専用アイコンを含む更新用APKを生成し配布。元画像をアプリに組み込み、上書き更新用署名を確認。
 
 ログイン情報・MEGAのパスワード・セッショントークンは台帳に記録しない。保存用メガポンの既存Web版・拡張機能1.3.0の案内は変更しない。
+
+
+## 2026-11-30 メガポン：拡張1.3.2と本体のサイト設定導線・Render復旧
+
+- ブラウザ拡張の転送画面：「メガポンを開く」を「動画に戻る」に変更。元タブが残っていれば表示し、閉じた場合は保存元のHTTPS動画ページを開く。「MEGAを開く」で既存保存先 https://mega.nz/fm/KpBG1Z7T を開く。
+- 本体 https://megapon-web-7d4k.onrender.com/ に「保存ボタンを表示するサイトの設定」を追加。拡張1.3.2の導入後、Brave Nightlyで本体を再読み込みして使用。設定画面の「動画ページのURL」→「このサイトに表示する」で登録。
+- 配布ZIP：https://chatgpt.com/library?file_id=libfile_fde3_f-4a83c45706ac8191af021c789070c14a_dfba575dab948191af48fcf49ad0757a&account_id=personal 。同じChatGPTアカウントで取得。1.3.1からの変更を含む。スマホに読み込み済みの拡張は自動更新されない。
+- 本体側実装commit：8431cfa70d7cc70f46b9c6631517c5b38c450fe0。
+- RenderでGitHubソースの認証切断によりclone失敗（失敗deploy dep-dc6j8ji9lscs738i5lb0）。所有者がSettings→Build→Sourceから同じリポジトリmegapon・main・Dockerを選び直してDeploy。
+- 復旧後deploy dep-dc6jbde7bikc73el58g0 がlive。本番HTMLを直接取得し設定ボタンのID・日本語ラベルを確認。
+- 検証：JavaScript構文、元タブ復帰・閉じた場合のフォールバック・HTTPS以外拒否の模擬確認、設定起動メッセージの正規origin許可・他originと子フレーム拒否を確認。スマホ実機で設定画面への遷移は未確認。
+- 権限の追加要求はせず、既存のメガポン本体origin内でのみ連携。パスワード・トークンは台帳に記載しない。
+- TV版APK v0.4.1は別配布のまま。ループ再生は未実装で継続課題。
