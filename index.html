@@ -5392,5 +5392,26 @@ applyAssetInfo = function(item) {
  };
 })();
 </script>
+<script id="payroll-completion-attention-20261130">
+(() => {
+ const patch={
+  "確認日": "2026年11月30日",
+  "Apps Scriptバージョン": "v70（2026/11/30 19:15 JST）",
+  "完了メッセージの表示": "①勤怠取込・②完成版・③コマ数・④月別給与は成功後、その完了メッセージだけを黄色で点滅。次の番号の処理を承認して開始すると前の点滅だけ停止し、完了文・日時は残す。⑤給与明細を開く・⑥CSV作成へ進む場合も停止。内容確認だけではメッセージの点滅を止めない。キャンセル時は維持。",
+  "点滅状態の保存": "対象年月・工程・完了時刻・メッセージでブラウザ内保存。表示更新・再読込でも保持。初めて開いた過去履歴は点滅させない。動きの軽減設定時は黄色の固定強調。",
+  "ソース保存場所": "teacher-portal/gas/PayrollAppScreen.html（本番の給与処理アプリ画面.html保存版）、teacher-portal/tests/payroll-completion-attention.cjs、teacher-portal/docs/payroll-gas.md",
+  "作業メモ": "2026-11-30：本番画面の現行コードを取得し、完了メッセージの点滅を追加。④時給説明・従業員登録CSV注意を維持。既存URL・デプロイIDでv70公開。勤怠取込・集計・給与計算のサーバー処理は変更なし。",
+  "確認根拠": "工程順序、完了文・日時保持、次工程開始時停止、キャンセル、更新・再読込、年月分離、⑤⑥、失敗応答、履歴不一致、保存不可を模擬検証。本番で新しい処理とCSSの配信、11月の①〜④履歴表示保持を確認。実データの再取込・再作成は行わず。",
+  "確認状況": "本番v70公開・新コード配信・完了履歴保持を確認。点滅の遷移は模擬検証済み。次回の実処理結果での目視は未実施。"
+};
+ const base=organizeEntryImport;
+ organizeEntryImport=function(items){return base(items).map(item=>{
+  if(item['ID']!=='teacher-payroll-processing')return item;
+  const result=Object.assign({},item,patch);
+  ['作業メモ','確認根拠'].forEach(key=>{result[key]=[item[key],patch[key]].filter(Boolean).join('\n\n');});
+  return result;
+ });};
+})();
+</script>
 </body>
 </html>
