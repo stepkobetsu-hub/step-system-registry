@@ -1568,6 +1568,26 @@ applyAssetInfo=function(item){
 };
 </script>
 
+<script id="teacher-registration-consent-20261202">
+const applyTeacherRegistrationConsent20261202Base=applyAssetInfo;
+applyAssetInfo=function(item){
+  const base=applyTeacherRegistrationConsent20261202Base(item);
+  const name=String(base['システム名']||base['正式名称']||'');
+  if(!name.includes('講師ポータル'))return base;
+  const confirmed=Array.isArray(base['確認済み事項'])?base['確認済み事項']:[];
+  return Object.assign({},base,{
+    '確認日':'2026年12月2日',
+    '最新版の場所':'stepkobetsu-hub/teacher-portal（main）／commit 9e4168e487b716a04914ee189572f8b577f579e6',
+    '正本ファイル':'index.html、script.js、registration.html、registration.js、registration.css、registration-documents.js、gas/TeacherRegistration.gs、gas/TeacherRegistrationStatus.gs、gas/TeacherApprovalExtension.gs',
+    '本番バージョン':'teacher-portal main 9e4168e／Apps Script BREVO_API_KEY v47',
+    '仕様メモ':(base['仕様メモ']?base['仕様メモ']+'\n\n':'')+'2026年12月2日：既存の「講師登録・変更」に登録進捗、要確認表示、重要書類2種の全文閲覧・本人同意、管理者向け状況一覧を統合。既存講師は原則対象外で、講師番号7097のみ口座登録完了まで特例対象。新人は承認時に自動対象化し、基本情報・口座・マイナンバー・2書類同意が揃うまで要確認。手動の初回登録チェックは要確認の消去条件と分離。',
+    '作業メモ':(base['作業メモ']?base['作業メモ']+'\n\n':'')+'teacher-portal main 9e4168e。Apps Script既存デプロイID・URLを維持してv47へ更新。非公開の「講師登録状況」タブで対象・進捗・同意版・同意日時を保持し、管理一覧には口座番号・マイナンバーそのものを表示しない。書類版200119-11。',
+    '確認済み事項':[...new Set([...confirmed,'既存講師は原則対象外','講師番号7097のみ口座完了まで特例対象','新人承認時の自動対象化','重要書類2種の全文表示','本人セッション限定の同意保存','再ログイン後もサーバー記録を維持','管理一覧は登録有無のみ表示','管理者による同意記録の変更経路なし','手動チェックと要確認条件を分離','PC・スマホ公開表示確認','回帰テスト6ファイル成功','Apps Script v47 health確認','teacher-portal commit 9e4168e'])],
+    '確認状況':'登録進捗・電子同意・管理者一覧を本番反映し、GitHub PagesとApps Script v47を確認済み'
+  });
+};
+</script>
+
 
 <script>
 const organizeTimetableMasterInput20260809Base=organizeEntryImport;
