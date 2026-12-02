@@ -58,6 +58,15 @@
     const item=systems.find(entry=>itemKey(entry)===key);
     const ensureRequiredLinks=links=>{
       const normalized=clone(links);
+      if(['teacher-portal','teacher-portal-main-20261113'].includes(item?.['ID']) || String(item?.['システム名']||'').trim()==='講師ポータル'){
+        const url='https://stepkobetsu-hub.github.io/teacher-portal/';
+        const isMain=link=>/^(講師ポータル(?:アプリ|本体)?(?:を開く)?|個別指導STEP 講師ポータル)$/.test(String(link.title||'').trim());
+        const index=normalized.findIndex(isMain);
+        const main={title:index<0?'講師ポータルアプリ':normalized[index].title,openUrl:url,copyUrl:url};
+        if(index<0)normalized.unshift(main);
+        else normalized[index]=main;
+        return normalized.filter((link,i)=>!isMain(link)||i===(index<0?0:index));
+      }
       if(String(item?.['システム名']||'').trim()==='請求システム'){
         const adjustment='https://script.google.com/macros/s/AKfycbxzkE1tQRyB_Ca4bfPKYWIkpTukIVPMWKf2ETE7yN7qROJk0VyOlvxaJ9GGI5p-6pGb/exec?page=adjustments';
         const billing='https://script.google.com/macros/s/AKfycbxzkE1tQRyB_Ca4bfPKYWIkpTukIVPMWKf2ETE7yN7qROJk0VyOlvxaJ9GGI5p-6pGb/exec';
