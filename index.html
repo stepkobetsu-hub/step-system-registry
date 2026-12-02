@@ -5413,5 +5413,32 @@ applyAssetInfo = function(item) {
  });};
 })();
 </script>
+<script id="teacher-portal-link-final-20261202">
+(function(){
+  const url='https://stepkobetsu-hub.github.io/teacher-portal/';
+  const mainLabel=/^(講師ポータル(?:アプリ|本体)?(?:を開く)?|個別指導STEP 講師ポータル)$/;
+  function fix(){
+    document.querySelectorAll('#cards .link-row').forEach(row=>{
+      const label=row.querySelector('.link-name');
+      if(!label||!mainLabel.test(label.textContent.trim()))return;
+      const a=row.querySelector('a.open');
+      if(a&&a.href!==url)a.href=url;
+      const b=row.querySelector('button.copy');
+      if(b&&b.dataset.teacherPortalFixed!=='1'){
+        const replacement=b.cloneNode(true);
+        replacement.dataset.teacherPortalFixed='1';
+        replacement.disabled=false;
+        replacement.addEventListener('click',()=>copyUrl(url));
+        b.replaceWith(replacement);
+      }
+    });
+  }
+  const originalRender=render;
+  render=function(){const result=originalRender.apply(this,arguments);fix();return result;};
+  const root=document.getElementById('cards');
+  if(root)new MutationObserver(fix).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['href']});
+  fix();
+})();
+</script>
 </body>
 </html>
