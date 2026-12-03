@@ -5460,5 +5460,13 @@ applyAssetInfo = function(item) {
   fix();
 })();
 </script>
+<script id="staff-documents-card-20261203">
+(function(){
+ const record={'ID':'staff-documents','システム名':'配布物・資料','正式名称':'スタッフ用 配布物・資料管理','分類':'管理・運営','状態':'本番使用中','利用者':'スタッフ（権限2・3・4）','概要':'講習案内・模試・進路資料・講師向け資料などを分類、校舎、年度、対象で検索し、PDFを閲覧・ダウンロード・印刷。登録・編集・差し替えは権限3以上。','利用者向けURL':'https://stepkobetsu-hub.github.io/seiseki-kanri/staff_documents.html','GitHub URL':'https://github.com/stepkobetsu-hub/seiseki-kanri','正本ファイル':['staff_documents.html','assets/js/staff-documents.js','assets/css/staff-documents.css'],'保存基盤':'Supabase','主要機能':'分類検索、PDF閲覧・登録・差し替え・印刷'};
+ const base=organizeEntryImport;
+ organizeEntryImport=function(items){const list=base(items);const i=list.findIndex(x=>x.ID===record.ID||x['システム名']===record['システム名']||x['利用者向けURL']===record['利用者向けURL']);if(i<0)list.push(Object.assign({},record));else list[i]=Object.assign({},list[i],record);return list;};
+ CARD_ANCHORS.unshift(['配布物・資料','staff-documents']);
+})();
+</script>
 </body>
 </html>
