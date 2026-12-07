@@ -177,6 +177,7 @@ function mfAllJournals_(office, date, transactionId) {
   throw new Error('照合対象が多いため停止しました。会計側で確認してください。');
 }
 function mfAssertUnregistered_(t, office, base) {
+  if (typeof mfcGuardSource_ === 'function') mfcGuardSource_(office.code,t.id);
   if (t.journalizing_status !== 'none' || !Number.isSafeInteger(t.value) || t.value <= 0 || !['INCOME','EXPENSE'].includes(t.side)) throw new Error('未仕訳の正の金額の明細だけが対象です。一覧を再取得してください。');
   const sameDay = mfAllJournals_(office,t.date);
   if (sameDay.some(j => j.transaction_id === t.id)) throw new Error('この明細は登録済みです。再登録しません。');

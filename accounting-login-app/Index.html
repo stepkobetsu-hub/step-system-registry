@@ -120,7 +120,7 @@
           <div class="field"><label for="mfSource">連携サービス（未仕訳明細用）</label><select id="mfSource"></select></div><div class="field"><label for="mfListType">表示するデータ</label><select id="mfListType" onchange="mfClearList()"><option value="transactions">未仕訳明細</option><option value="journals">登録済み仕訳</option></select></div></div>
           <button class="btn primary" style="margin-top:12px">会計データを取得</button>
         </form>
-        <p id="mfCount" class="help"></p><div id="mfList" style="overflow:auto"></div>
+        <button type="button" class="btn" onclick="mfcOpen()" style="margin-top:12px">口座間振替・借入返済をまとめる</button><p id="mfCount" class="help"></p><div id="mfList" style="overflow:auto"></div>
         <div style="display:flex;gap:12px;margin:12px 0"><button id="mfPrev" class="btn" onclick="mfFetchList(mfState.page-1)" disabled>前のページ</button><button id="mfNext" class="btn" onclick="mfFetchList(mfState.page+1)" disabled>次のページ</button></div>
         <section id="mfCandidate" class="card" hidden>
           <h3>仕訳候補を作成</h3><p id="mfSelected" style="white-space:pre-wrap"></p>
@@ -147,6 +147,19 @@
       </div>
     </div>
   </dialog>
+
+
+<dialog id="mfcDialog" aria-labelledby="mfcTitle" style="width:min(1050px,96vw);max-width:1050px"><div class="modal" style="width:100%;max-width:none">
+<div class="modalHead"><h2 id="mfcTitle">口座間振替・借入返済</h2><button class="x" aria-label="振替・返済画面を閉じる" onclick="$('mfcDialog').close()">×</button></div>
+<p>株式会社エデュクレストの同日の明細2件を、1つの仕訳にまとめます。元明細は、仕訳の照合後に「対象外」にして二重登録を防ぎます。</p>
+<div class="formGrid"><div class="field"><label for="mfcDate">振替・返済日</label><input type="date" id="mfcDate" onchange="mfcClearSources()"></div><div class="field"><label for="mfcKind">登録する内容</label><select id="mfcKind" onchange="mfcSelectionChanged()"><option value="transfer">法人銀行間の資金移動（出金＋入金）</option><option value="loans">公庫返済2本（元金＋利息）</option></select></div></div>
+<button class="btn" onclick="mfcLoadSources()" style="margin-top:12px">同日の未仕訳明細を取得</button>
+<p id="mfcStatus" role="status" style="white-space:pre-wrap"></p><div id="mfcSources" style="overflow:auto"></div><div id="mfcLoans"></div>
+<button id="mfcPrepareBtn" class="btn primary" onclick="mfcPrepareCandidate()" disabled>振替・返済の候補を確認</button>
+<section id="mfcPreview" hidden style="margin-top:18px;border:2px solid #d97706;padding:16px"><h3>仕訳と元明細の処理を確認</h3><div id="mfcPreviewBody"></div><p>税区分：対象外（会計設定：免税）。仕訳登録後、照合できた場合だけ、選択明細2件を会計の「対象外」にします。給与の実支払は別の仕訳です。</p><label style="display:block;margin:14px 0"><input id="mfcApproved" type="checkbox" onchange="mfcButtons()"> 本人が仕訳内容と、元明細2件を対象外にすることを確認しました</label><button id="mfcCommit" class="btn primary" disabled onclick="mfcRegister()">確認したまとめ仕訳を登録</button></section>
+<section id="mfcResult" hidden style="margin-top:18px"><h3>振替・返済の登録結果</h3><div id="mfcResultBody"></div><button id="mfcCheckBtn" class="btn" onclick="mfcCheck()">まとめ仕訳の結果を照合（再送しません）</button> <label id="mfcFinishApproval" hidden style="display:block;margin:14px 0"><input id="mfcFinishApproved" type="checkbox" onchange="mfcButtons()"> 照合済み仕訳に対応する元明細2件を対象外にすることを確認しました</label><button id="mfcFinishBtn" class="btn" hidden onclick="mfcFinish()">照合済み仕訳の元明細を対象外にする</button> <button id="mfcShowBtn" class="btn" hidden onclick="mfcShowJournal()">登録済み仕訳を表示・書類を追加</button></section>
+<details style="margin-top:20px"><summary>振替・返済の処理履歴</summary><button class="btn" onclick="mfcHistory()">振替・返済履歴を取得</button><div id="mfcHistory"></div></details>
+</div></dialog>
 
 <dialog id="mfVoucherDialog" aria-labelledby="mfVoucherTitle" style="width:min(850px,96vw);max-width:850px"><div class="modal" style="width:100%;max-width:none">
   <div class="modalHead"><h2 id="mfVoucherTitle">領収書・請求書を確認</h2><button class="x" aria-label="書類画面を閉じる" onclick="$('mfVoucherDialog').close()">×</button></div>
@@ -249,12 +262,13 @@
   const SESSION_STORAGE_KEY='accounting-login-app.admin-session.v2';
   const DATA_RUNTIME_URL='https:\x2f\x2fwisedgcgwaebtkprdhth.supabase.co/functions/v1/accounting-data-runtime-v1';
   const MANAGEMENT_SHEET_URL='https:\x2f\x2fdocs.google.com/spreadsheets/d/1RvxEOW2HFrWO32GikDeRWRbMhH9IyA0VdVtNb2G9Rdw/edit';
-  const DISPLAY_VERSION='2026-12-07-mf-accounting-v4';
+  const DISPLAY_VERSION='2026-12-07-mf-accounting-v5';
   const PREVIEW_STORAGE_KEY='accounting-login-app.preview.v1';
   const PREVIEW_MAX_AGE_MS=24*60*60*1000;
   let previewActive=false, previewWrite=0;
   let sessionToken='', sessionEpoch=0, loginAccountReady=true;
   let mfVoucherState={mode:'',target:null,prepared:null,previewUrl:'',generation:0,attempted:false};
+  let mfcState={rows:[],draft:null,result:null,busy:false,attempted:false,history:[]};
   let mfState={context:null,rows:[],page:1,totalPages:0,selected:null,draft:null,resultId:'',busy:false};
 
   // All data RPCs require the browser token. Ignore callbacks from a session
@@ -265,7 +279,7 @@
       withSuccessHandler(fn){success=fn;return runner},
       withFailureHandler(fn){failure=fn;return runner}
     };
-    ['getAppData','saveEntry','saveCardOrder','getPassword','clearPassword','deleteEntry','getInvoiceSettings','startInvoiceSearch','setInvoiceFolder','getInvoiceJob','previewInvoiceSave','confirmInvoiceSave','saveInvoiceVendor','deleteInvoiceVendor','downloadOfficeInvoice','mfGetStatus','mfSaveConnection','mfGetContext','mfGetTransactions','mfGetJournals','mfPrepareJournal','mfConfirmJournal','mfCheckResult','mfGetAttempts','mfPrepareAttachment','mfPreviewAttachment','mfConfirmAttachment','mfCheckAttachment'].forEach(name=>{
+    ['getAppData','saveEntry','saveCardOrder','getPassword','clearPassword','deleteEntry','getInvoiceSettings','startInvoiceSearch','setInvoiceFolder','getInvoiceJob','previewInvoiceSave','confirmInvoiceSave','saveInvoiceVendor','deleteInvoiceVendor','downloadOfficeInvoice','mfGetStatus','mfSaveConnection','mfGetContext','mfGetTransactions','mfGetJournals','mfPrepareJournal','mfConfirmJournal','mfCheckResult','mfGetAttempts','mfPrepareAttachment','mfPreviewAttachment','mfConfirmAttachment','mfCheckAttachment','mfcGetSources','mfcPrepare','mfcConfirm','mfcCheckResult','mfcFinishSources','mfcGetAttempts'].forEach(name=>{
       runner[name]=(...args)=>{
         if(!token){failure(new Error('APP_SESSION_REQUIRED'));return}
         if(['saveEntry','saveCardOrder','clearPassword','deleteEntry'].includes(name))clearPreview();
@@ -768,6 +782,7 @@ function deleteInvoiceVendorSettings(){
 }
 
   function resetMF(){
+    mfcReset();
     mfResetVoucher();
     mfState={context:null,rows:[],page:1,totalPages:0,selected:null,draft:null,resultId:'',busy:false};
     if($('mfDialog').open)$('mfDialog').close();
@@ -918,6 +933,24 @@ function deleteInvoiceVendorSettings(){
   }
   async function mfCheckResultAttachment(){if(!mfState.attachment)return;await mfWork(async()=>{const r=await mfRPC('mfCheckAttachment',mfState.attachment.id);$('mfAttachmentResult').textContent=r.message+'　'+r.name;$('mfMessage').textContent=r.state==='verified'?'書類添付の照合が完了しました。':'書類添付の結果を確認してください。再送しません。'})}
 
+
+  function mfcReset(){mfcState={rows:[],draft:null,result:null,busy:false,attempted:false,history:[]};if($('mfcDialog').open)$('mfcDialog').close();['mfcSources','mfcLoans','mfcPreviewBody','mfcResultBody','mfcHistory','mfcStatus'].forEach(id=>$(id).textContent='');$('mfcApproved').checked=false;$('mfcFinishApproved').checked=false;$('mfcPreview').hidden=true;$('mfcResult').hidden=true;mfcButtons()}
+  function mfcButtons(){document.querySelectorAll('#mfcDialog button,#mfcDialog input,#mfcDialog select').forEach(x=>{x.disabled=mfcState.busy});$('mfcPrepareBtn').disabled=mfcState.busy||mfcSelected().length!==2;$('mfcCommit').disabled=mfcState.busy||!mfcState.draft||mfcState.attempted||!$('mfcApproved').checked;$('mfcFinishBtn').hidden=!mfcState.result?.canFinish;$('mfcFinishApproval').hidden=!mfcState.result?.canFinish;$('mfcFinishBtn').disabled=mfcState.busy||!$('mfcFinishApproved').checked;$('mfcShowBtn').hidden=!mfcState.result?.journalNumber}
+  function mfcSelected(){return Array.from(document.querySelectorAll('#mfcSources input[type="checkbox"]:checked')).map(x=>Number(x.dataset.row)).filter(i=>Number.isInteger(i)&&mfcState.rows[i]).map(i=>({i,t:mfcState.rows[i]}))}
+  async function mfcWork(fn){if(mfcState.busy||mfState.busy)return;const epoch=sessionEpoch;mfcState.busy=true;mfcButtons();try{await fn()}catch(e){if(epoch===sessionEpoch){$('mfcStatus').textContent=e.message||'処理結果を確認できません。';if(/APP_SESSION_REQUIRED/.test(e.message||''))showLogin('ログインし直してください。')}}finally{if(epoch===sessionEpoch){mfcState.busy=false;mfcButtons()}}}
+  function mfcOpen(){if(!sessionToken||previewActive)return;mfcReset();$('mfcDate').value=$('mfEnd').value||new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'});$('mfcDialog').showModal()}
+  function mfcClearSources(){mfcState.rows=[];$('mfcSources').textContent='';mfcSelectionChanged()}
+  function mfcInvalidate(){mfcState.draft=null;mfcState.attempted=false;$('mfcApproved').checked=false;$('mfcPreview').hidden=true;mfcButtons()}
+  function mfcSelectionChanged(){mfcInvalidate();const selected=mfcSelected();$('mfcLoans').innerHTML=$('mfcKind').value==='loans'?selected.map(({i,t})=>`<section class="card" style="margin:12px 0"><p>${esc(t.bank)}　${mfYen(t.value)}　${esc(t.content)}</p><div class="formGrid"><div class="field"><label for="mfcContract${i}">契約番号（明細${i+1}）</label><input id="mfcContract${i}" oninput="mfcInvalidate()" maxlength="30" placeholder="返済明細書の契約番号"></div><div class="field"><label for="mfcPrincipal${i}">元金（明細${i+1}）</label><input type="number" id="mfcPrincipal${i}" oninput="mfcInvalidate()" min="1" step="1"></div><div class="field"><label for="mfcInterest${i}">利息（明細${i+1}）</label><input type="number" id="mfcInterest${i}" oninput="mfcInvalidate()" min="0" step="1"></div></div></section>`).join(''):'';mfcButtons()}
+  async function mfcLoadSources(){await mfcWork(async()=>{const epoch=sessionEpoch;$('mfcStatus').textContent='同日の法人銀行明細を取得しています…';const rows=await mfRPC('mfcGetSources',$('mfcDate').value);if(epoch!==sessionEpoch)return;mfcState.rows=rows;$('mfcSources').innerHTML=rows.length?mfTable(['選択','銀行','内容','入出金','金額'],rows.map((t,i)=>[`<input type="checkbox" data-row="${i}" aria-label="明細${i+1}をまとめ仕訳に選択" onchange="mfcSelectionChanged()">`,esc(t.bank),esc(t.content),t.side==='INCOME'?'入金':'出金',mfYen(t.value)])):'対象の未仕訳明細はありません。';mfcSelectionChanged();$('mfcStatus').textContent=rows.length+'件を取得しました。2件を選択してください。'})}
+  async function mfcPrepareCandidate(){await mfcWork(async()=>{const epoch=sessionEpoch,selected=mfcSelected();if(selected.length!==2)throw new Error('明細を2件選択してください。');const input={kind:$('mfcKind').value,transactionIds:selected.map(x=>x.t.id)};if(input.kind==='loans')input.loans=selected.map(({i,t})=>({transactionId:t.id,contract:$('mfcContract'+i).value.trim(),principal:Number($('mfcPrincipal'+i).value),interest:Number($('mfcInterest'+i).value)}));const d=await mfRPC('mfcPrepare',input);if(epoch!==sessionEpoch)return;mfcState.draft=d;mfcState.attempted=false;$('mfcApproved').checked=false;$('mfcPreviewBody').innerHTML='<p><strong>'+esc(d.office)+' / '+esc(d.officeCode)+'</strong>　'+esc(d.date)+'</p>'+mfTable(['借方','貸方','金額','摘要'],d.lines.map(b=>[esc(b.debit),esc(b.credit),mfYen(b.value),esc(b.remark)]))+'<p>元明細：'+d.sources.map(t=>esc(t.bank)+' '+mfYen(t.value)+(t.side==='INCOME'?'入金':'出金')).join('／')+'</p>';$('mfcPreview').hidden=false;$('mfcStatus').textContent='候補と元明細2件の重複確認が完了しました。10分以内に内容を確認してください。'})}
+  function mfcRenderResult(r){mfcState.result=r;$('mfcResult').hidden=false;$('mfcFinishBtn').hidden=!r.canFinish;$('mfcResultBody').innerHTML='<p>'+esc(r.message)+'</p>'+(r.journalNumber?'<strong>仕訳番号 '+esc(r.journalNumber)+'</strong>':'')+(r.view?'<p>'+esc(r.view.date)+'</p>'+mfTable(['借方','貸方','金額','摘要'],r.view.lines.map(b=>[esc(b.debit),esc(b.credit),mfYen(b.value),esc(b.remark)])):'');$('mfcStatus').textContent=r.state==='complete'?'まとめ仕訳の登録・照合と元明細2件の対象外処理が完了しました。':'結果を照合してください。登録要求は再送しません。'}
+  async function mfcRegister(){if(!mfcState.draft||mfcState.attempted||!$('mfcApproved').checked)return;await mfcWork(async()=>{const epoch=sessionEpoch,id=mfcState.draft.id;mfcState.attempted=true;mfcState.result={id};$('mfcResult').hidden=false;$('mfcResultBody').textContent='登録・照合中です。要求は再送しません。';const r=await mfRPC('mfcConfirm',id,true);if(epoch===sessionEpoch)mfcRenderResult(r)})}
+  async function mfcCheck(){if(!mfcState.result?.id)return;await mfcWork(async()=>{const epoch=sessionEpoch,r=await mfRPC('mfcCheckResult',mfcState.result.id);if(epoch===sessionEpoch)mfcRenderResult(r)})}
+  async function mfcFinish(){if(!mfcState.result?.canFinish||!$('mfcFinishApproved').checked)return;await mfcWork(async()=>{const epoch=sessionEpoch,r=await mfRPC('mfcFinishSources',mfcState.result.id,true);if(epoch===sessionEpoch)mfcRenderResult(r)})}
+  async function mfcHistory(){await mfcWork(async()=>{const epoch=sessionEpoch,rows=await mfRPC('mfcGetAttempts');if(epoch!==sessionEpoch)return;mfcState.history=rows;$('mfcHistory').innerHTML=rows.length?mfTable(['日付','内容','仕訳番号','状態','操作'],rows.map((r,i)=>[esc(r.date),r.kind==='loans'?'公庫返済':'口座振替',esc(r.journalNumber||''),esc(r.state),`<button class="btn" onclick="mfcHistoryCheck(${i})">この処理を照合</button>`])):'履歴はありません。'})}
+  async function mfcHistoryCheck(i){const r=mfcState.history[i];if(!r)return;mfcState.result={id:r.id};$('mfcApproved').checked=false;$('mfcFinishApproved').checked=false;await mfcCheck()}
+  async function mfcShowJournal(){if(!mfcState.result?.journalNumber)return;const d=mfcState.result.view?.date||$('mfcDate').value;$('mfcDialog').close();$('mfStart').value=d;$('mfEnd').value=d;$('mfListType').value='journals';await mfFetchList(1)}
 </script>
 </body>
 </html>
