@@ -28,7 +28,17 @@ function mfHttp_(url, options) {
   if (status < 200 || status >= 300) {
     // Do not echo provider responses: they may contain credentials or financial data.
     const messages = {401:'認証が無効です。APIキーの有効性を確認してください。',403:'APIキーの事業者・操作権限を確認してください。',429:'会計APIの利用上限です。時間をおいて再取得してください。'};
-    throw new Error('MF_HTTP_' + status + ': ' + (messages[status] || '会計APIが要求を受け付けませんでした。入力内容と登録結果を確認してください。'));
+    let detail = '';
+    try {
+      const body = JSON.parse(response.getContentText());
+      detail = (body.errors || []).slice(0,3).map(e => String(e.code || '') + ' ' + String(e.message || '')).join(' / ');
+      const bearer = options && options.headers && options.headers.Authorization;
+      if (bearer) detail = detail.split(bearer).join('[認証情報]').split(bearer.replace(/^Bearer /,'')).join('[認証情報]');
+      detail = detail.replace(/mf_api_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9_.-]+|[A-Za-z0-9%+_=/.-]{24,}/g,'[識別子]').replace(/[\r\n<>]/g,' ').slice(0,320);
+    } catch (_) {}
+    const error = new Error('MF_HTTP_' + status + ': ' + (messages[status] || '会計APIが要求を受け付けませんでした。') + (detail ? ' ' + detail : ''));
+    error.httpStatus = status;
+    throw error;
   }
   try { return JSON.parse(response.getContentText()); }
   catch (_) { throw new Error('MF_RESPONSE: 会計APIの応答形式を確認できません。'); }
@@ -198,19 +208,29 @@ function mfPrepareJournal(input, token) {
   if (!kinds.includes(input.invoiceKind)) throw new Error('インボイス区分を選択してください。');
   const remark = String(input.remark || '').trim();
   if (!remark || remark.length > 200) throw new Error('摘要を1〜200文字で入力してください。');
-  const payload = {transaction_id:t.id,transaction_date:t.date,account_id:account.id,invoice_kind:input.invoiceKind,remark};
-  if (!free) payload.tax_id = tax.id;
+  const payload = {transaction_id:t.id,transaction_date:t.date,account_id:account.id,remark};
+  if (!free) { payload.tax_id = tax.id; payload.invoice_kind = input.invoiceKind; }
   if (sub) payload.sub_account_id = sub.id;
   const draft = {id:Utilities.getUuid(), admin, session:authDigest_(token), expires:Date.now()+10*60000,
     officeCode:office.code,transaction:t,base,payload,taxMethod:term.tax_method,accountName:account.name,subAccountName:sub ? sub.name : '',taxName:tax.name};
   mfCleanupDrafts_();
   const lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
-    if (mfLedgerRead_(office.code,t.id)) throw new Error('この明細の登録履歴があります。「登録結果を照合」を実行してください。');
+    const prior = mfLedgerRead_(office.code,t.id);
+    if (prior && !mfCanCorrect_(prior,draft)) throw new Error('この明細の登録履歴があります。「登録結果を照合」を実行してください。');
+    if (prior) draft.correctingAttempt = prior.id;
     PropertiesService.getScriptProperties().setProperty(mfDraftKey_(draft.id),JSON.stringify(draft));
   } finally { lock.releaseLock(); }
   const view = Object.assign({},draft); delete view.session;
   return view;
+}
+// A failed 400 input-validation attempt may be corrected only by an explicit
+// new preview/confirmation with a changed payload. Unknown outcomes never qualify.
+function mfCanCorrect_(prior,draft) {
+  return prior.state === 'rejected' && prior.failure && prior.failure.httpStatus === 400 &&
+    (prior.attempts || []).length < 3 && prior.officeCode === draft.officeCode &&
+    prior.transaction.id === draft.transaction.id && mfSameTransaction_(prior.transaction,draft.transaction) &&
+    JSON.stringify(prior.payload) !== JSON.stringify(draft.payload);
 }
 function mfLedgerSheet_() {
   const ss = getSpreadsheet_(); let sheet = ss.getSheetByName(MF_LEDGER_SHEET);
@@ -253,6 +273,7 @@ function mfVerifiedJournal_(journal, draft) {
 function mfReconcile_(entry, office) {
   const t = mfTransaction_(office,entry.transaction.id);
   const linked = mfAllJournals_(office,entry.transaction.date,entry.transaction.id).filter(j => j.transaction_id === entry.transaction.id);
+  if (linked.length === 0 && t.journalizing_status === 'none' && entry.state === 'rejected' && entry.failure && entry.failure.httpStatus === 400) return {state:'rejected',message:'会計APIの入力エラーで登録されていないことを確認しました。内容を修正して候補を作り直してください。'};
   if (linked.length !== 1) return {state:'uncertain', message:'登録結果を一意に照合できません。再登録せず、会計側を確認してください。'};
   const id = mfId_(linked[0].id), journal = mfApi_('/journals/'+id,{office_code:office.code}).journal;
   if (t.journalizing_status !== 'registered' || !mfVerifiedJournal_(journal,entry)) return {state:'mismatch', message:'登録内容に相違があります。再登録せず会計側で確認してください。',journal};
@@ -270,7 +291,7 @@ function mfConfirmJournal(draftId, confirmed, token) {
   const context = mfContext_(office), lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
     const prior = mfLedgerRead_(office.code,draft.transaction.id);
-    if (prior) return mfReconcile_(prior,office); // No resubmission after any attempt.
+    if (prior && (!mfCanCorrect_(prior,draft) || draft.correctingAttempt !== prior.id)) return mfReconcile_(prior,office); // Unknown outcomes are never resubmitted.
     if (draft.expires < Date.now()) throw new Error('確認の有効期限が切れました。候補を作り直してください。');
     const t = mfTransaction_(office,draft.transaction.id), base = mfBase_(t,context);
     if (!mfSameTransaction_(t,draft.transaction) || JSON.stringify(base) !== JSON.stringify(draft.base)) throw new Error('明細・口座設定が変わったため停止しました。候補を作り直してください。');
@@ -282,13 +303,15 @@ function mfConfirmJournal(draftId, confirmed, token) {
       (draft.payload.sub_account_id && !(account.sub_accounts || []).some(a => a.id === draft.payload.sub_account_id))) throw new Error('科目設定が変わりました。候補を作り直してください。');
     const entry = Object.assign({},draft,{state:'submitting',submittedAt:new Date().toISOString()});
     delete entry.session;
+    if (prior) entry.attempts = (prior.attempts || []).concat([{id:prior.id,state:prior.state,failure:prior.failure,payload:prior.payload,submittedAt:prior.submittedAt}]);
     mfLedgerWrite_(entry);
     try {
       const response = mfApi_('/transactions/journalize',{office_code:office.code},draft.payload);
       entry.state = 'submitted'; entry.journalId = response.journal && response.journal.id || '';
       mfLedgerWrite_(entry);
     } catch (e) {
-      entry.state = 'uncertain'; mfLedgerWrite_(entry);
+      entry.state = e.httpStatus === 400 ? 'rejected' : 'uncertain'; entry.failure = {httpStatus:e.httpStatus || null,message:e.message}; mfLedgerWrite_(entry);
+      if (entry.state === 'rejected') return {state:'rejected',message:'入力エラーのため登録されませんでした。内容を修正して候補を作り直してください。 ' + e.message};
       return {state:'uncertain',message:'登録要求の結果を確認できません。自動再送は停止しました。「登録結果を照合」を押してください。 ' + e.message};
     }
     try { return mfReconcile_(entry,office); }

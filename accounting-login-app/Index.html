@@ -233,7 +233,7 @@
   const SESSION_STORAGE_KEY='accounting-login-app.admin-session.v2';
   const DATA_RUNTIME_URL='https:\x2f\x2fwisedgcgwaebtkprdhth.supabase.co/functions/v1/accounting-data-runtime-v1';
   const MANAGEMENT_SHEET_URL='https:\x2f\x2fdocs.google.com/spreadsheets/d/1RvxEOW2HFrWO32GikDeRWRbMhH9IyA0VdVtNb2G9Rdw/edit';
-  const DISPLAY_VERSION='2026-12-07-mf-accounting-v2';
+  const DISPLAY_VERSION='2026-12-07-mf-accounting-v3';
   const PREVIEW_STORAGE_KEY='accounting-login-app.preview.v1';
   const PREVIEW_MAX_AGE_MS=24*60*60*1000;
   let previewActive=false, previewWrite=0;
@@ -828,7 +828,7 @@ function deleteInvoiceVendorSettings(){
   function mfJournalHTML(j){const detail=v=>v?esc(v.account_name)+(v.sub_account_name?' / '+esc(v.sub_account_name):'')+'<br>'+mfYen(v.value)+'<br><small>'+esc(v.tax_long_name||v.tax_name||'')+' '+esc(mfInvoiceLabel(v.invoice_kind))+'</small>':'';
     return '<section style="margin:12px 0;padding:12px;border:1px solid #cbd5e1;border-radius:10px"><strong>'+esc(j.transaction_date)+'　仕訳番号 '+esc(j.number)+'</strong>'+mfTable(['借方','貸方','摘要'],(j.branches||[]).map(b=>[detail(b.debitor),detail(b.creditor),esc(b.remark||'')]))+'<p class="help" style="overflow-wrap:anywhere">仕訳ID：'+esc(j.id)+'</p></section>'}
   function mfInvoiceLabel(kind){const o=Array.from($('mfInvoiceKind').options).find(o=>o.value===kind);return o?o.textContent:(kind||'')}
-  async function mfLoadAttempts(){await mfWork(async()=>{const rows=await mfRPC('mfGetAttempts');mfState.attempts=rows;$('mfAttempts').innerHTML=rows.length?mfTable(['取引日','内容','金額','状態','操作'],rows.map((r,i)=>[esc(r.date),esc(r.content),mfYen(r.value),r.state==='verified'?'照合済み':'要照合',`<button class="btn" onclick="mfCheckAttempt(${i})">照合</button>`])):'登録履歴はありません。';$('mfMessage').textContent='登録履歴を取得しました。'})}
+  async function mfLoadAttempts(){await mfWork(async()=>{const rows=await mfRPC('mfGetAttempts');mfState.attempts=rows;$('mfAttempts').innerHTML=rows.length?mfTable(['取引日','内容','金額','状態','操作'],rows.map((r,i)=>[esc(r.date),esc(r.content),mfYen(r.value),r.state==='verified'?'照合済み':r.state==='rejected'?'入力エラー（修正可）':'要照合',`<button class="btn" onclick="mfCheckAttempt(${i})">照合</button>`])):'登録履歴はありません。';$('mfMessage').textContent='登録履歴を取得しました。'})}
   function mfCheckAttempt(i){mfState.resultId=mfState.attempts[i].transactionId;mfReconcileResult()}
 
 </script>
