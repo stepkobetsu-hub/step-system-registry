@@ -1,0 +1,23 @@
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm'),{JSDOM}=require('jsdom');
+const html=fs.readFileSync(__dirname+'/Index.html','utf8'),dom=new JSDOM(html,{runScripts:'outside-only',url:'https://accounting.example.test'}),w=dom.window,d=w.document;
+w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false};w.HTMLElement.prototype.scrollIntoView=function(){};
+const c=dom.getInternalVMContext(),evaluate=s=>vm.runInContext(s,c);evaluate(html.match(/<script>([\s\S]*?)<\/script>/)[1]);evaluate("sessionToken='synthetic-session';");
+let calls=[];
+const tx={id:'tx',date:'2026-11-20',value:1532,side:'EXPENSE',content:'<img src=x onerror=alert(1)>',connected_account_id:'bank'};
+const context={office:{name:'株式会社エデュクレスト',code:'1234-5678',accounting_periods:[{start_date:'2026-05-01',end_date:'2027-04-30'}]},accounts:[{id:'expense',name:'消耗品費',tax_id:'tax',available:true,sub_accounts:[]}],taxes:[{id:'tax',name:'対象外',available:true}],connectedAccounts:[{id:'bank',name:'合成銀行'}]};
+let draft={id:'draft',officeCode:context.office.code,transaction:tx,base:{account_name:'普通預金',name:'合成銀行'},payload:{remark:tx.content},accountName:'消耗品費',taxName:'対象外'};
+const result={state:'verified',message:'照合完了',journal:{id:'journal',number:1,transaction_date:tx.date,branches:[{debitor:{account_name:'消耗品費',value:1532},creditor:{account_name:'普通預金',value:1532},remark:tx.content}]}};
+const run={withSuccessHandler(fn){const runner={withFailureHandler(f){this.failure=f;return this}};for(const name of ['mfGetStatus','mfSaveConnection','mfGetContext','mfGetTransactions','mfGetJournals','mfPrepareJournal','mfConfirmJournal','mfCheckResult'])runner[name]=(...args)=>{calls.push({name,args});let r;if(name==='mfGetStatus')r={configured:true,officeCode:'1234-5678'};if(name==='mfGetContext')r=context;if(name==='mfGetTransactions')r={transactions:[tx],metadata:{total_count:1,total_pages:1}};if(name==='mfPrepareJournal')r=draft;if(name==='mfConfirmJournal'||name==='mfCheckResult')r=result;queueMicrotask(()=>fn(r))};return runner}};w.google={script:{run}};
+const watchdog=setTimeout(()=>{console.error('UI test did not complete');process.exitCode=1;dom.window.close()},3000);
+(async()=>{
+ await new Promise(resolve=>setImmediate(resolve));evaluate("sessionToken='synthetic-session';");
+ await w.openMF();assert.equal(d.getElementById('mfWorkspace').hidden,false);assert.equal(calls.filter(x=>x.name==='mfConfirmJournal').length,0);
+ await w.mfFetchList(1);assert.equal(d.querySelector('#mfList img'),null,'API content is escaped');assert.equal(d.getElementById('mfNext').disabled,true);
+ w.mfSelect(0);d.getElementById('mfAccount').value='expense';w.mfAccountChanged();d.getElementById('mfInvoiceKind').value='INVOICE_KIND_NOT_TARGET';
+ await w.mfPrepareCandidate();assert.equal(d.getElementById('mfPreview').hidden,false);assert.equal(d.getElementById('mfCommit').disabled,true);assert.equal(d.querySelector('#mfPreview img'),null);
+ await w.mfRegisterOne();assert.equal(calls.filter(x=>x.name==='mfConfirmJournal').length,0,'no write without checkbox');
+ d.getElementById('mfApproved').checked=true;await w.mfRegisterOne();await w.mfRegisterOne();assert.equal(calls.filter(x=>x.name==='mfConfirmJournal').length,1);assert.equal(calls.find(x=>x.name==='mfConfirmJournal').args[2],'synthetic-session');assert.equal(d.querySelector('#mfResult img'),null);assert.equal(d.getElementById('mfResult').hidden,false);
+ await w.mfReconcileResult();assert.equal(calls.filter(x=>x.name==='mfConfirmJournal').length,1,'recheck is read-only');assert.equal(calls.filter(x=>x.name==='mfCheckResult').length,1);
+ d.getElementById('mfApiKey').value='synthetic-secret';evaluate('resetMF()');assert.equal(d.getElementById('mfApiKey').value,'');assert.equal(d.getElementById('mfDialog').open,false);assert.equal(d.getElementById('mfResultBody').textContent,'');assert.equal(w.localStorage.length,0);
+ console.log('MF UI: context, pagination, XSS escaping, explicit confirmation, one write only, read-only reconciliation, credential and financial-data cleanup passed.');clearTimeout(watchdog);dom.window.close();
+})().catch(e=>{console.error(e);process.exitCode=1;clearTimeout(watchdog);dom.window.close()});
