@@ -133,20 +133,36 @@
               <div class="field"><label for="mfInvoiceKind">相手インボイス区分</label><select id="mfInvoiceKind" required><option value="">選択してください</option><option value="INVOICE_KIND_NOT_TARGET">対象外</option><option value="INVOICE_KIND_QUALIFIED">適格請求書</option><option value="INVOICE_KIND_UNQUALIFIED_80">免税事業者等 80%控除</option><option value="INVOICE_KIND_UNQUALIFIED_70">免税事業者等 70%控除</option><option value="INVOICE_KIND_UNQUALIFIED_50">免税事業者等 50%控除</option><option value="INVOICE_KIND_UNQUALIFIED_30">免税事業者等 30%控除</option><option value="INVOICE_KIND_UNQUALIFIED">免税事業者等 控除なし</option></select></div>
             </div>
             <div class="field" style="margin-top:12px"><label for="mfRemark">摘要</label><input id="mfRemark" maxlength="200" required></div>
-            <button class="btn primary" style="margin-top:14px">候補を作成・登録前に確認</button>
+            <div style="margin-top:14px;padding:12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px"><p id="mfAttachmentSummary">書類未添付</p><button type="button" class="btn" onclick="mfOpenVoucher('candidate')">領収書・請求書を選択（任意）</button> <button type="button" class="btn" onclick="mfRemoveVoucher()">書類の選択を外す</button></div><button class="btn primary" style="margin-top:14px">候補を作成・登録前に確認</button>
           </form>
         </section>
         <section id="mfPreview" class="card" style="margin-top:16px;border:2px solid #d97706" hidden>
           <h3>この内容を登録します</h3><div id="mfPreviewBody"></div>
           <label style="display:block;margin:16px 0"><input id="mfApproved" type="checkbox" onchange="$('mfCommit').disabled=!this.checked"> 本人が事業者・明細・借方貸方・金額・税区分・摘要を確認しました</label>
-          <button id="mfCommit" class="btn primary" disabled onclick="mfRegisterOne()">確認した1件を登録する</button>
+          <label id="mfAttachmentApproval" hidden style="display:block;margin:16px 0"><input id="mfAttachmentApproved" type="checkbox"> 選択したPDFをこの仕訳に添付することを確認しました</label><button id="mfCommit" class="btn primary" disabled onclick="mfRegisterOne()">確認した1件を登録する</button>
           <button class="btn" onclick="mfBackToCandidate()">候補を修正</button>
         </section>
-        <section id="mfResult" class="card" style="margin-top:16px" hidden><h3>登録結果の照合</h3><div id="mfResultBody"></div><button id="mfRecheck" class="btn" onclick="mfReconcileResult()">登録結果を照合（再送しません）</button></section>
+        <section id="mfResult" class="card" style="margin-top:16px" hidden><h3>登録結果の照合</h3><div id="mfResultBody"></div><p id="mfAttachmentResult" role="status"></p><button id="mfAttachmentCheck" class="btn" hidden onclick="mfCheckResultAttachment()">添付結果を照合（再送しません）</button> <button id="mfResultAttachmentBtn" class="btn" hidden onclick="mfOpenResultAttachment()">この仕訳に書類を追加</button> <button id="mfRecheck" class="btn" onclick="mfReconcileResult()">登録結果を照合（再送しません）</button></section>
         <details style="margin-top:20px"><summary>このアプリからの登録履歴（直近50件）</summary><button class="btn" onclick="mfLoadAttempts()" style="margin:12px 0">履歴を取得</button><div id="mfAttempts"></div></details>
       </div>
     </div>
   </dialog>
+
+<dialog id="mfVoucherDialog" aria-labelledby="mfVoucherTitle" style="width:min(850px,96vw);max-width:850px"><div class="modal" style="width:100%;max-width:none">
+  <div class="modalHead"><h2 id="mfVoucherTitle">領収書・請求書を確認</h2><button class="x" aria-label="書類画面を閉じる" onclick="$('mfVoucherDialog').close()">×</button></div>
+  <p id="mfVoucherTarget" style="white-space:pre-wrap;font-weight:700"></p>
+  <p class="help">選択したPDFを、株式会社エデュクレストのマネーフォワード クラウドBoxへ保存し、この仕訳に添付します。1回1件・5MBまで。書類の内容もご確認ください。</p>
+  <div class="field"><label for="mfVoucherFile">パソコンのPDF</label><input id="mfVoucherFile" type="file" accept="application/pdf,.pdf" onchange="mfVoucherSelectionChanged()"></div>
+  <p class="help">または、Gmail請求書の保存先にあるPDFのURLを指定できます。</p>
+  <div class="field"><label for="mfVoucherDrive">保存済みGoogle Drive PDFのURL</label><input id="mfVoucherDrive" type="url" placeholder="https://drive.google.com/file/d/…/view" onchange="mfVoucherSelectionChanged()"></div>
+  <button class="btn" style="margin-top:12px" onclick="mfStageVoucher()">PDFを読み込んで確認</button>
+  <p id="mfVoucherStatus" role="status" style="white-space:pre-wrap"></p>
+  <div id="mfVoucherPrepared" hidden><p id="mfVoucherMeta"></p><a id="mfVoucherPreviewLink" target="_blank" rel="noopener">PDFの内容を開く</a>
+    <label style="display:block;margin:16px 0"><input id="mfVoucherReviewed" type="checkbox" onchange="mfUpdateVoucherButtons()"> 添付先と、書類の取引先・日付・金額を確認しました</label>
+    <button id="mfVoucherUseBtn" class="btn primary" disabled onclick="mfUseVoucher()">この書類を使う</button>
+    <button id="mfVoucherCheckBtn" class="btn" hidden onclick="mfCheckVoucher()">添付結果を照合（再送しません）</button>
+  </div>
+</div></dialog>
 
   <dialog id="memoDialog" aria-labelledby="memoTitle"><div class="modal"><div class="modalHead"><h2 id="memoTitle">詳細</h2><button class="x" aria-label="閉じる" onclick="memoDialog.close()">×</button></div><div class="detailGrid" id="memoBody"></div></div></dialog>
 
@@ -233,11 +249,12 @@
   const SESSION_STORAGE_KEY='accounting-login-app.admin-session.v2';
   const DATA_RUNTIME_URL='https:\x2f\x2fwisedgcgwaebtkprdhth.supabase.co/functions/v1/accounting-data-runtime-v1';
   const MANAGEMENT_SHEET_URL='https:\x2f\x2fdocs.google.com/spreadsheets/d/1RvxEOW2HFrWO32GikDeRWRbMhH9IyA0VdVtNb2G9Rdw/edit';
-  const DISPLAY_VERSION='2026-12-07-mf-accounting-v3';
+  const DISPLAY_VERSION='2026-12-07-mf-accounting-v4';
   const PREVIEW_STORAGE_KEY='accounting-login-app.preview.v1';
   const PREVIEW_MAX_AGE_MS=24*60*60*1000;
   let previewActive=false, previewWrite=0;
   let sessionToken='', sessionEpoch=0, loginAccountReady=true;
+  let mfVoucherState={mode:'',target:null,prepared:null,previewUrl:'',generation:0,attempted:false};
   let mfState={context:null,rows:[],page:1,totalPages:0,selected:null,draft:null,resultId:'',busy:false};
 
   // All data RPCs require the browser token. Ignore callbacks from a session
@@ -248,7 +265,7 @@
       withSuccessHandler(fn){success=fn;return runner},
       withFailureHandler(fn){failure=fn;return runner}
     };
-    ['getAppData','saveEntry','saveCardOrder','getPassword','clearPassword','deleteEntry','getInvoiceSettings','startInvoiceSearch','setInvoiceFolder','getInvoiceJob','previewInvoiceSave','confirmInvoiceSave','saveInvoiceVendor','deleteInvoiceVendor','downloadOfficeInvoice','mfGetStatus','mfSaveConnection','mfGetContext','mfGetTransactions','mfGetJournals','mfPrepareJournal','mfConfirmJournal','mfCheckResult','mfGetAttempts'].forEach(name=>{
+    ['getAppData','saveEntry','saveCardOrder','getPassword','clearPassword','deleteEntry','getInvoiceSettings','startInvoiceSearch','setInvoiceFolder','getInvoiceJob','previewInvoiceSave','confirmInvoiceSave','saveInvoiceVendor','deleteInvoiceVendor','downloadOfficeInvoice','mfGetStatus','mfSaveConnection','mfGetContext','mfGetTransactions','mfGetJournals','mfPrepareJournal','mfConfirmJournal','mfCheckResult','mfGetAttempts','mfPrepareAttachment','mfPreviewAttachment','mfConfirmAttachment','mfCheckAttachment'].forEach(name=>{
       runner[name]=(...args)=>{
         if(!token){failure(new Error('APP_SESSION_REQUIRED'));return}
         if(['saveEntry','saveCardOrder','clearPassword','deleteEntry'].includes(name))clearPreview();
@@ -751,6 +768,7 @@ function deleteInvoiceVendorSettings(){
 }
 
   function resetMF(){
+    mfResetVoucher();
     mfState={context:null,rows:[],page:1,totalPages:0,selected:null,draft:null,resultId:'',busy:false};
     if($('mfDialog').open)$('mfDialog').close();
     ['mfApiKey','mfRemark'].forEach(id=>$(id).value='');
@@ -761,10 +779,10 @@ function deleteInvoiceVendorSettings(){
   async function mfWork(fn){
     if(mfState.busy)return;mfState.busy=true;
     const epoch=sessionEpoch;
-    document.querySelectorAll('#mfDialog button').forEach(b=>{b.dataset.mfDisabled=String(b.disabled);b.disabled=true});
+    document.querySelectorAll('#mfDialog button,#mfVoucherDialog button').forEach(b=>{b.dataset.mfDisabled=String(b.disabled);b.disabled=true});
     $('mfMessage').textContent='会計APIに問い合わせています…';$('mfMessage').style.color='';
-    try{await fn()}catch(e){if(epoch===sessionEpoch){$('mfMessage').textContent=e.message||'会計APIの処理を確認できません。';$('mfMessage').style.color='#b91c1c';if(/APP_SESSION_REQUIRED/.test(e.message||''))showLogin('ログインし直してください。')}}
-    finally{if(epoch===sessionEpoch){mfState.busy=false;document.querySelectorAll('#mfDialog button').forEach(b=>{b.disabled=b.dataset.mfDisabled==='true'});mfPageButtons();$('mfCommit').disabled=!$('mfApproved').checked||!mfState.draft}}
+    try{await fn()}catch(e){if(epoch===sessionEpoch){$('mfMessage').textContent=e.message||'会計APIの処理を確認できません。';$('mfMessage').style.color='#b91c1c';if($('mfVoucherDialog').open)$('mfVoucherStatus').textContent=e.message||'書類の処理を確認できません。';if(/APP_SESSION_REQUIRED/.test(e.message||''))showLogin('ログインし直してください。')}}
+    finally{if(epoch===sessionEpoch){mfState.busy=false;document.querySelectorAll('#mfDialog button,#mfVoucherDialog button').forEach(b=>{b.disabled=b.dataset.mfDisabled==='true'});mfPageButtons();$('mfCommit').disabled=!$('mfApproved').checked||!mfState.draft;mfUpdateVoucherButtons()}}
   }
   async function openMF(){
     if(!sessionToken||previewActive)return;
@@ -791,14 +809,14 @@ function deleteInvoiceVendorSettings(){
     const r=await mfRPC(isTransactions?'mfGetTransactions':'mfGetJournals',input);mfState.rows=isTransactions?r.transactions:r.journals;mfState.page=page;mfState.totalPages=r.metadata.total_pages;
     $('mfCount').textContent=`${isTransactions?'未仕訳明細':'登録済み仕訳'} ${r.metadata.total_count}件 ／ ${page}ページ（表示 ${mfState.rows.length}件）`;
     if(isTransactions){$('mfList').innerHTML=mfTable(['取引日','連携サービス','内容','入出金','金額','操作'],mfState.rows.map((t,i)=>[esc(t.date),esc(mfSourceName(t)),esc(t.content||''),t.side==='EXPENSE'?'出金':'入金',mfYen(t.value),`<button class="btn" onclick="mfSelect(${i})">この明細を選ぶ</button>`]));}
-    else{$('mfList').innerHTML=mfState.rows.length?mfState.rows.map(mfJournalHTML).join(''):'この期間の登録済み仕訳はありません。';}
+    else{mfState.journalRows=mfState.rows;$('mfList').innerHTML=mfState.rows.length?mfState.rows.map(mfJournalHTML).join(''):'この期間の登録済み仕訳はありません。';}
     $('mfMessage').textContent='会計APIから取得しました。';
   })}
   function mfYen(v){return Number(v).toLocaleString('ja-JP')+'円'}
   function mfTable(head,rows){return '<table style="border-collapse:collapse;width:100%;font-size:14px"><thead><tr>'+head.map(h=>`<th style="text-align:left;padding:10px;border-bottom:2px solid #cbd5e1">${esc(h)}</th>`).join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>`<td style="padding:10px;border-bottom:1px solid #e5e7eb;vertical-align:top">${v}</td>`).join('')+'</tr>').join('')+'</tbody></table>'}
   function mfSourceName(t){const a=mfState.context.connectedAccounts.find(a=>a.id===t.connected_account_id);const sub=a&&(a.connected_sub_accounts||[]).find(s=>s.id===t.connected_sub_account_id);return (a?a.name:'連携サービス未確認')+(sub?' / '+sub.name:'')}
   function mfSelect(i){
-    if(mfState.busy)return;const t=mfState.rows[i];mfState.selected=t;mfState.draft=null;
+    if(mfState.busy)return;mfRemoveVoucher();const t=mfState.rows[i];mfState.selected=t;mfState.draft=null;
     $('mfSelected').textContent=`${t.date}　${mfSourceName(t)}\n${t.content||''}\n${t.side==='EXPENSE'?'出金':'入金'}　${mfYen(t.value)}`;
     $('mfAccount').value='';mfConfigureTax(t.date);$('mfSubAccount').innerHTML='<option value="">指定なし</option>';$('mfInvoiceKind').value=mfIsFree(t.date)?'INVOICE_KIND_NOT_TARGET':'';$('mfInvoiceKind').disabled=mfIsFree(t.date);$('mfRemark').value=(t.content||t.memo||'').slice(0,200);
     $('mfCandidate').hidden=false;$('mfPreview').hidden=true;$('mfResult').hidden=true;$('mfCandidate').scrollIntoView({block:'start',behavior:'smooth'});
@@ -813,23 +831,92 @@ function deleteInvoiceVendorSettings(){
     const d=await mfRPC('mfPrepareJournal',{transactionId:t.id,accountId:$('mfAccount').value,subAccountId:$('mfSubAccount').value,taxId:$('mfTax').value,invoiceKind:$('mfInvoiceKind').value,remark:$('mfRemark').value});mfState.draft=d;
     const counter=esc(d.accountName)+(d.subAccountName?' / '+esc(d.subAccountName):''),base=esc(d.base.account_name)+' / '+esc(d.base.name);
     $('mfPreviewBody').innerHTML='<p><strong>株式会社エデュクレスト</strong> ／ '+esc(d.officeCode)+'</p><p>'+esc(d.transaction.date)+'　'+esc(d.transaction.content||'')+'</p>'+mfTable(['借方','貸方','金額'],[[d.transaction.side==='EXPENSE'?counter:base,d.transaction.side==='EXPENSE'?base:counter,mfYen(d.transaction.value)]])+'<p>相手税区分：'+esc(d.taxName)+'<br>相手インボイス区分：'+esc($('mfInvoiceKind').selectedOptions[0].textContent)+'<br>摘要：'+esc(d.payload.remark)+'</p><p class="help">10分以内に登録してください。明細と連携口座の設定を登録直前に再確認します。</p>';
-    $('mfApproved').checked=false;$('mfCandidate').hidden=true;$('mfPreview').hidden=false;$('mfMessage').textContent='候補を作成しました。本人が内容を確認してから登録してください。';
+    $('mfAttachmentApproval').hidden=!mfState.attachment;$('mfAttachmentApproved').checked=false;$('mfApproved').checked=false;$('mfCandidate').hidden=true;$('mfPreview').hidden=false;$('mfMessage').textContent='候補を作成しました。本人が内容を確認してから登録してください。';
   })}
   function mfBackToCandidate(){mfState.draft=null;$('mfPreview').hidden=true;$('mfCandidate').hidden=false;$('mfApproved').checked=false}
   async function mfRegisterOne(){if(!mfState.draft||!$('mfApproved').checked)return;await mfWork(async()=>{
-    const d=mfState.draft;mfState.resultId=d.transaction.id;
+    const d=mfState.draft,attachment=mfState.attachment;if(attachment&&!$('mfAttachmentApproved').checked)throw new Error('添付する書類を確認してチェックを入れてください。');mfState.resultId=d.transaction.id;
     // Disable further submits before starting the RPC, including errors/timeouts.
     mfState.draft=null;$('mfApproved').checked=false;$('mfPreview').hidden=true;
     $('mfResult').hidden=false;$('mfResultBody').textContent='登録結果を確認しています。再送せず、照合で確認します。';
-    const r=await mfRPC('mfConfirmJournal',d.id,true);mfShowResult(r);
+    const r=await mfRPC('mfConfirmJournal',d.id,true);mfShowResult(r);if(r.state==='verified'&&attachment)await mfAttachAfterJournal(attachment);
   })}
-  function mfShowResult(r){$('mfResult').hidden=false;$('mfResultBody').innerHTML='<p style="font-weight:700;color:'+(r.state==='verified'?'#15803d':'#b45309')+'">'+esc(r.message)+'</p>'+(r.journal?mfJournalHTML(r.journal):'');$('mfMessage').textContent=r.state==='verified'?'仕訳の登録と結果照合が完了しました。':'結果の確認が必要です。自動再送はしません。'}
+  function mfShowResult(r){mfState.lastJournal=r.journal||null;$('mfResultAttachmentBtn').hidden=!r.journal;$('mfAttachmentResult').textContent=r.journal?(r.journal.voucher_file_ids||[]).length?'添付書類：'+r.journal.voucher_file_ids.length+'件':'書類未添付':'';$('mfAttachmentCheck').hidden=true;$('mfResult').hidden=false;$('mfResultBody').innerHTML='<p style="font-weight:700;color:'+(r.state==='verified'?'#15803d':'#b45309')+'">'+esc(r.message)+'</p>'+(r.journal?mfJournalHTML(r.journal):'');$('mfMessage').textContent=r.state==='verified'?'仕訳の登録と結果照合が完了しました。':'結果の確認が必要です。自動再送はしません。'}
   async function mfReconcileResult(){if(!mfState.resultId)return;await mfWork(async()=>mfShowResult(await mfRPC('mfCheckResult',mfState.resultId)))}
-  function mfJournalHTML(j){const detail=v=>v?esc(v.account_name)+(v.sub_account_name?' / '+esc(v.sub_account_name):'')+'<br>'+mfYen(v.value)+'<br><small>'+esc(v.tax_long_name||v.tax_name||'')+' '+esc(mfInvoiceLabel(v.invoice_kind))+'</small>':'';
-    return '<section style="margin:12px 0;padding:12px;border:1px solid #cbd5e1;border-radius:10px"><strong>'+esc(j.transaction_date)+'　仕訳番号 '+esc(j.number)+'</strong>'+mfTable(['借方','貸方','摘要'],(j.branches||[]).map(b=>[detail(b.debitor),detail(b.creditor),esc(b.remark||'')]))+'<p class="help" style="overflow-wrap:anywhere">仕訳ID：'+esc(j.id)+'</p></section>'}
+  function mfJournalHTML(j,index){const detail=v=>v?esc(v.account_name)+(v.sub_account_name?' / '+esc(v.sub_account_name):'')+'<br>'+mfYen(v.value)+'<br><small>'+esc(v.tax_long_name||v.tax_name||'')+' '+esc(mfInvoiceLabel(v.invoice_kind))+'</small>':'';
+    return '<section style="margin:12px 0;padding:12px;border:1px solid #cbd5e1;border-radius:10px"><strong>'+esc(j.transaction_date)+'　仕訳番号 '+esc(j.number)+'</strong>'+mfTable(['借方','貸方','摘要'],(j.branches||[]).map(b=>[detail(b.debitor),detail(b.creditor),esc(b.remark||'')]))+'<p class="help">書類添付：'+(j.voucher_file_ids||[]).length+'件</p>'+(Number.isInteger(index)?`<button class="btn" onclick="mfChooseJournalAttachment(${index})">領収書・請求書を添付</button>`:'')+'<p class="help" style="overflow-wrap:anywhere">仕訳ID：'+esc(j.id)+'</p></section>'}
   function mfInvoiceLabel(kind){const o=Array.from($('mfInvoiceKind').options).find(o=>o.value===kind);return o?o.textContent:(kind||'')}
   async function mfLoadAttempts(){await mfWork(async()=>{const rows=await mfRPC('mfGetAttempts');mfState.attempts=rows;$('mfAttempts').innerHTML=rows.length?mfTable(['取引日','内容','金額','状態','操作'],rows.map((r,i)=>[esc(r.date),esc(r.content),mfYen(r.value),r.state==='verified'?'照合済み':r.state==='rejected'?'入力エラー（修正可）':'要照合',`<button class="btn" onclick="mfCheckAttempt(${i})">照合</button>`])):'登録履歴はありません。';$('mfMessage').textContent='登録履歴を取得しました。'})}
   function mfCheckAttempt(i){mfState.resultId=mfState.attempts[i].transactionId;mfReconcileResult()}
+
+  function mfResetVoucher(){
+    if(mfVoucherState.previewUrl)URL.revokeObjectURL(mfVoucherState.previewUrl);
+    mfVoucherState={mode:'',target:null,prepared:null,previewUrl:'',generation:(mfVoucherState.generation||0)+1,attempted:false};
+    if($('mfVoucherDialog').open)$('mfVoucherDialog').close();
+    $('mfVoucherFile').value='';$('mfVoucherDrive').value='';$('mfVoucherReviewed').checked=false;
+    ['mfVoucherStatus','mfVoucherMeta','mfVoucherTarget'].forEach(id=>$(id).textContent='');$('mfVoucherPrepared').hidden=true;$('mfVoucherCheckBtn').hidden=true;$('mfVoucherPreviewLink').removeAttribute('href');
+  }
+  function mfRemoveVoucher(){mfState.attachment=null;$('mfAttachmentSummary').textContent='書類未添付';$('mfAttachmentApproved').checked=false;$('mfAttachmentApproval').hidden=true}
+  function mfVoucherSelectionChanged(){mfVoucherState.generation++;mfVoucherState.prepared=null;mfVoucherState.attempted=false;$('mfVoucherPrepared').hidden=true;$('mfVoucherReviewed').checked=false;$('mfVoucherCheckBtn').hidden=true;mfUpdateVoucherButtons()}
+  function mfUpdateVoucherButtons(){
+    $('mfVoucherUseBtn').disabled=mfState.busy||!mfVoucherState.prepared||!$('mfVoucherReviewed').checked||mfVoucherState.attempted;
+    $('mfVoucherCheckBtn').disabled=mfState.busy||!mfVoucherState.prepared;
+  }
+  function mfOpenVoucher(mode,journal){
+    if(mfState.busy)return;mfResetVoucher();mfVoucherState.mode=mode;
+    if(mode==='candidate'){
+      if(!mfState.selected)return;mfRemoveVoucher();const t=mfState.selected;mfVoucherState.target={transactionId:t.id};
+      $('mfVoucherTarget').textContent=`仕訳前の明細：${t.date}　${mfYen(t.value)}\n${t.content||''}`;
+      $('mfVoucherUseBtn').textContent='この書類を候補に付ける';
+    }else{
+      if(!journal)return;mfVoucherState.target={journalId:journal.id};
+      const amount=(journal.branches||[]).reduce((n,b)=>n+(b.debitor?Number(b.debitor.value):0),0);
+      $('mfVoucherTarget').textContent=`仕訳番号 ${journal.number}：${journal.transaction_date}　${mfYen(amount)}\n`+(journal.branches||[]).map(b=>b.remark||'').join(' / ');
+      $('mfVoucherUseBtn').textContent='確認したPDFを保存して仕訳に添付';
+    }
+    $('mfVoucherDialog').showModal();
+  }
+  function mfChooseJournalAttachment(i){mfOpenVoucher('journal',mfState.journalRows[i])}
+  function mfOpenResultAttachment(){mfOpenVoucher('journal',mfState.lastJournal)}
+  function mfReadPdfFile(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(new Error('PDFを読み取れません。'));reader.readAsDataURL(file)})}
+  async function mfStageVoucher(){await mfWork(async()=>{
+    const generation=mfVoucherState.generation,file=$('mfVoucherFile').files[0],driveUrl=$('mfVoucherDrive').value.trim();
+    if((!!file)===(!!driveUrl))throw new Error('パソコンのPDFかDriveのURLのどちらか1つを指定してください。');
+    const input=Object.assign({},mfVoucherState.target);
+    if(file){if(file.size>5000000||!/\.pdf$/i.test(file.name))throw new Error('PDFは1件5MBまでです。');input.fileName=file.name;input.fileData=await mfReadPdfFile(file)}else input.driveUrl=driveUrl;
+    $('mfVoucherStatus').textContent='PDFを準備しています。まだ会計側へ保存・添付していません。';
+    const prepared=await mfRPC('mfPrepareAttachment',input);input.fileData='';
+    if(generation!==mfVoucherState.generation)throw new Error('書類の選択が変わりました。準備し直してください。');
+    const preview=await mfRPC('mfPreviewAttachment',prepared.id);
+    if(generation!==mfVoucherState.generation)throw new Error('書類の選択が変わりました。準備し直してください。');
+    if(mfVoucherState.previewUrl)URL.revokeObjectURL(mfVoucherState.previewUrl);
+    const bytes=Uint8Array.from(atob(preview.fileData),c=>c.charCodeAt(0));
+    mfVoucherState.previewUrl=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));mfVoucherState.prepared=prepared;
+    $('mfVoucherPreviewLink').href=mfVoucherState.previewUrl;$('mfVoucherMeta').textContent=`${prepared.name}（${Number(prepared.size).toLocaleString('ja-JP')}バイト）`;
+    $('mfVoucherPrepared').hidden=false;$('mfVoucherReviewed').checked=false;$('mfVoucherStatus').textContent='PDFと添付先を確認してください。まだ会計側へ送信していません。';$('mfMessage').textContent='書類の準備ができました。';
+  })}
+  async function mfUseVoucher(){
+    if(!mfVoucherState.prepared||!$('mfVoucherReviewed').checked||mfVoucherState.attempted)return;
+    if(mfVoucherState.mode==='candidate'){
+      const p=mfVoucherState.prepared;
+      if(!mfState.selected||p.target.transaction.id!==mfState.selected.id)return;
+      mfState.attachment=p;$('mfAttachmentSummary').textContent='添付予定：'+p.name;$('mfAttachmentApproval').hidden=false;$('mfAttachmentApproved').checked=false;$('mfVoucherDialog').close();return;
+    }
+    await mfWork(async()=>{mfVoucherState.attempted=true;const r=await mfRPC('mfConfirmAttachment',mfVoucherState.prepared.id,true);mfShowVoucherResult(r)});
+  }
+  function mfShowVoucherResult(r){$('mfVoucherStatus').textContent=r.message+'\n'+r.name+(r.journalNumber?' ／ 仕訳番号 '+r.journalNumber:'');$('mfVoucherCheckBtn').hidden=false;$('mfMessage').textContent=r.state==='verified'?'PDFの保存・添付・照合が完了しました。':'添付結果の確認が必要です。再送しません。'}
+  async function mfCheckVoucher(){if(!mfVoucherState.prepared)return;await mfWork(async()=>mfShowVoucherResult(await mfRPC('mfCheckAttachment',mfVoucherState.prepared.id)))}
+  async function mfAttachAfterJournal(attachment){
+    $('mfAttachmentResult').textContent='仕訳登録は完了しました。確認済みPDFの保存・添付を行っています…';
+    try{
+      const r=await mfRPC('mfConfirmAttachment',attachment.id,true);
+      $('mfAttachmentResult').textContent=r.message+'　'+r.name;
+      if(r.state==='verified'){$('mfMessage').textContent='仕訳登録とPDFの保存・添付・照合が完了しました。'}
+      else{$('mfMessage').textContent='仕訳は登録済みです。PDFの添付結果を照合してください。'}
+    }catch(e){$('mfAttachmentResult').textContent='仕訳は登録済みです。書類添付の結果を確認できません。再送せず照合してください。';$('mfMessage').textContent=e.message||'添付結果を確認できません。'}
+    $('mfAttachmentCheck').hidden=false;
+  }
+  async function mfCheckResultAttachment(){if(!mfState.attachment)return;await mfWork(async()=>{const r=await mfRPC('mfCheckAttachment',mfState.attachment.id);$('mfAttachmentResult').textContent=r.message+'　'+r.name;$('mfMessage').textContent=r.state==='verified'?'書類添付の照合が完了しました。':'書類添付の結果を確認してください。再送しません。'})}
 
 </script>
 </body>

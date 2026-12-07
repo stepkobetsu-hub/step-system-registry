@@ -65,7 +65,7 @@ function mfQuery_(query) {
   }).join('&');
 }
 function mfApi_(path, query, body, key) {
-  if (!/^\/(accessible_offices|offices|accounts|taxes|connected_accounts|term_settings|transactions|transactions\/journalize|journals|journals\/[A-Za-z0-9%+_=-]+)$/.test(path)) throw new Error('未対応の会計APIです。');
+  if (!/^\/(accessible_offices|offices|accounts|taxes|connected_accounts|term_settings|vouchers|transactions|transactions\/journalize|journals|journals\/[A-Za-z0-9%+_=-]+)$/.test(path)) throw new Error('未対応の会計APIです。');
   key = key || mfKey_();
   const url = 'https://api-accounting.moneyforward.com/api/v3' + path + '?' + mfQuery_(query || {});
   const options = {method:body ? 'post' : 'get', headers:{Authorization:'Bearer ' + mfJwt_(key), Accept:'application/json'}};
