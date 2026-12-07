@@ -162,6 +162,11 @@
       "利用者向けURL": "https://stepkobetsu-hub.github.io/invoice-pdf/#invoices"
     },
     {
+      "正式名称": "STEP 引落不能・振込案内作成",
+      "状態": "コード本番公開（OAuth／Apps Script接続・実データPDF試験は未完）",
+      "利用者向けURL": "https://stepkobetsu-hub.github.io/invoice-pdf/debit-failure/"
+    },
+    {
       "正式名称": "お問い合わせ管理",
       "状態": "本番使用中（反応リストJ・K列ハイフン対応済み）",
       "利用者向けURL": "https://stepkobetsu-hub.github.io/step-form/contact_form.html"
