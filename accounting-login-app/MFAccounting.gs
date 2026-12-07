@@ -55,7 +55,7 @@ function mfQuery_(query) {
   }).join('&');
 }
 function mfApi_(path, query, body, key) {
-  if (!/^\/(accessible_offices|offices|accounts|taxes|connected_accounts|transactions|transactions\/journalize|journals|journals\/[A-Za-z0-9%+_=-]+)$/.test(path)) throw new Error('未対応の会計APIです。');
+  if (!/^\/(accessible_offices|offices|accounts|taxes|connected_accounts|term_settings|transactions|transactions\/journalize|journals|journals\/[A-Za-z0-9%+_=-]+)$/.test(path)) throw new Error('未対応の会計APIです。');
   key = key || mfKey_();
   const url = 'https://api-accounting.moneyforward.com/api/v3' + path + '?' + mfQuery_(query || {});
   const options = {method:body ? 'post' : 'get', headers:{Authorization:'Bearer ' + mfJwt_(key), Accept:'application/json'}};
@@ -104,7 +104,13 @@ function mfContext_(office) {
   const q = {office_code:office.code};
   return {office, accounts:mfApi_('/accounts', Object.assign({available:true},q)).accounts,
     taxes:mfApi_('/taxes', Object.assign({available:true},q)).taxes,
-    connectedAccounts:mfApi_('/connected_accounts', q).connected_accounts};
+    connectedAccounts:mfApi_('/connected_accounts', q).connected_accounts,
+    termSettings:mfApi_('/term_settings',q).term_settings};
+}
+function mfTerm_(context,date) {
+  const rows = (context.termSettings || []).filter(p => p.start_date <= date && p.end_date >= date);
+  if (rows.length !== 1 || !['FREE','SIMPLE','PROPORTIONAL_ALLOCATION','INDIVIDUAL_ALLOCATION'].includes(rows[0].tax_method)) throw new Error('対象日の会計年度・課税設定を確認できません。');
+  return rows[0];
 }
 function mfGetContext(token) { mfRequire_(token); return mfContext_(mfOffice_()); }
 function mfDate_(value) {
@@ -182,7 +188,9 @@ function mfPrepareJournal(input, token) {
   const t = mfTransaction_(office,input.transactionId), base = mfBase_(t,context);
   mfAssertUnregistered_(t,office,base);
   const account = context.accounts.find(a => a.id === input.accountId && a.available);
-  const tax = context.taxes.find(a => a.id === input.taxId && a.available);
+  const term = mfTerm_(context,t.date), free = term.tax_method === 'FREE';
+  const tax = free ? {id:null,name:'対象外（会計設定：免税）'} : context.taxes.find(a => a.id === input.taxId && a.available);
+  if (free && (input.taxId !== '__FREE__' || input.invoiceKind !== 'INVOICE_KIND_NOT_TARGET')) throw new Error('免税設定に合わせて対象外を選択してください。');
   if (!account || !tax) throw new Error('勘定科目と税区分を選択してください。');
   const sub = input.subAccountId ? (account.sub_accounts || []).find(s => s.id === input.subAccountId) : null;
   if (input.subAccountId && !sub) throw new Error('補助科目と勘定科目が一致しません。');
@@ -190,10 +198,11 @@ function mfPrepareJournal(input, token) {
   if (!kinds.includes(input.invoiceKind)) throw new Error('インボイス区分を選択してください。');
   const remark = String(input.remark || '').trim();
   if (!remark || remark.length > 200) throw new Error('摘要を1〜200文字で入力してください。');
-  const payload = {transaction_id:t.id,transaction_date:t.date,account_id:account.id,tax_id:tax.id,invoice_kind:input.invoiceKind,remark};
+  const payload = {transaction_id:t.id,transaction_date:t.date,account_id:account.id,invoice_kind:input.invoiceKind,remark};
+  if (!free) payload.tax_id = tax.id;
   if (sub) payload.sub_account_id = sub.id;
   const draft = {id:Utilities.getUuid(), admin, session:authDigest_(token), expires:Date.now()+10*60000,
-    officeCode:office.code,transaction:t,base,payload,accountName:account.name,subAccountName:sub ? sub.name : '',taxName:tax.name};
+    officeCode:office.code,transaction:t,base,payload,taxMethod:term.tax_method,accountName:account.name,subAccountName:sub ? sub.name : '',taxName:tax.name};
   mfCleanupDrafts_();
   const lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
@@ -227,6 +236,10 @@ function mfLedgerWrite_(entry) {
 function mfSameTransaction_(a,b) {
   return ['id','date','value','side','content','memo','connected_account_id','connected_sub_account_id','journalizing_status','voucher_file_ids'].every(k => JSON.stringify(a[k]) === JSON.stringify(b[k]));
 }
+function mfTaxMatches_(detail,draft) {
+  if (draft.taxMethod === 'FREE') return (!detail.tax_id || detail.tax_name === '対象外' || detail.tax_long_name === '対象外') && !Number(detail.tax_value || 0) && [null,undefined,'INVOICE_KIND_NONE','INVOICE_KIND_NOT_TARGET'].includes(detail.invoice_kind);
+  return detail.tax_id === draft.payload.tax_id && detail.invoice_kind === draft.payload.invoice_kind;
+}
 function mfVerifiedJournal_(journal, draft) {
   const t = draft.transaction, p = draft.payload, base = draft.base, rows = journal && journal.branches || [];
   const counterpartSide = t.side === 'EXPENSE' ? 'debitor' : 'creditor', baseSide = t.side === 'EXPENSE' ? 'creditor' : 'debitor';
@@ -234,7 +247,7 @@ function mfVerifiedJournal_(journal, draft) {
   return !!journal && journal.transaction_id === t.id && journal.transaction_date === p.transaction_date && journal.is_realized === true &&
     total('debitor') === t.value && total('creditor') === t.value &&
     rows.some(b => b[counterpartSide] && b[counterpartSide].value === t.value && b[counterpartSide].account_id === p.account_id &&
-      (b[counterpartSide].sub_account_id || null) === (p.sub_account_id || null) && b[counterpartSide].tax_id === p.tax_id && b[counterpartSide].invoice_kind === p.invoice_kind && b.remark === p.remark) &&
+      (b[counterpartSide].sub_account_id || null) === (p.sub_account_id || null) && mfTaxMatches_(b[counterpartSide],draft) && b.remark === p.remark) &&
     rows.some(b => b[baseSide] && b[baseSide].value === t.value && b[baseSide].account_id === base.account_id && (b[baseSide].sub_account_id || null) === base.sub_account_id);
 }
 function mfReconcile_(entry, office) {
@@ -262,8 +275,10 @@ function mfConfirmJournal(draftId, confirmed, token) {
     const t = mfTransaction_(office,draft.transaction.id), base = mfBase_(t,context);
     if (!mfSameTransaction_(t,draft.transaction) || JSON.stringify(base) !== JSON.stringify(draft.base)) throw new Error('明細・口座設定が変わったため停止しました。候補を作り直してください。');
     mfAssertUnregistered_(t,office,base);
+    const term = mfTerm_(context,t.date);
+    if (draft.taxMethod !== term.tax_method) throw new Error('会計年度の課税設定が変わりました。候補を作り直してください。');
     const account = context.accounts.find(a => a.id === draft.payload.account_id && a.available);
-    if (!account || !context.taxes.some(a => a.id === draft.payload.tax_id && a.available) ||
+    if (!account || (term.tax_method !== 'FREE' && !context.taxes.some(a => a.id === draft.payload.tax_id && a.available)) ||
       (draft.payload.sub_account_id && !(account.sub_accounts || []).some(a => a.id === draft.payload.sub_account_id))) throw new Error('科目設定が変わりました。候補を作り直してください。');
     const entry = Object.assign({},draft,{state:'submitting',submittedAt:new Date().toISOString()});
     delete entry.session;

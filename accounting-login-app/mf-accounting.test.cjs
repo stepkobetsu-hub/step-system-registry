@@ -3,7 +3,8 @@ const source=fs.readFileSync(__dirname+'/MFAccounting.gs','utf8');
 let props=new Map(),cache=new Map(),ledger=new Map(),level=4,auth=true,held=false,posts=0,mode='',journals=[],fresh;
 const office={code:'1234-5678',name:'株式会社エデュクレスト',type:'CORPORATE',accounting_periods:[{start_date:'2026-05-01',end_date:'2027-04-30'}]};
 const transaction={id:'transaction%2BA%3D',date:'2026-11-20',value:1532,side:'EXPENSE',content:'合成テスト',memo:null,connected_account_id:'bank',connected_sub_account_id:null,journalizing_status:'none',voucher_file_ids:[]};
-const context={office,accounts:[{id:'expense',name:'消耗品費',tax_id:'tax',available:true,sub_accounts:[]},{id:'cash',name:'普通預金',tax_id:'tax',available:true,sub_accounts:[]}],taxes:[{id:'tax',name:'対象外',available:true}],connectedAccounts:[{id:'bank',name:'合成銀行',account_id:'cash',sub_account_id:null,connected_sub_accounts:[]}]};
+const term={start_date:'2026-05-01',end_date:'2027-04-30',tax_method:'SIMPLE'};
+const context={office,termSettings:[term],accounts:[{id:'expense',name:'消耗品費',tax_id:'tax',available:true,sub_accounts:[]},{id:'cash',name:'普通預金',tax_id:'tax',available:true,sub_accounts:[]}],taxes:[{id:'tax',name:'対象外',available:true}],connectedAccounts:[{id:'bank',name:'合成銀行',account_id:'cash',sub_account_id:null,connected_sub_accounts:[]}]};
 const digest=s=>crypto.createHash('sha256').update(s).digest('hex');
 const propAPI={getProperty:k=>props.get(k)||null,setProperty:(k,v)=>props.set(k,v),setProperties:o=>Object.entries(o).forEach(([k,v])=>props.set(k,v)),getProperties:()=>Object.fromEntries(props),deleteProperty:k=>props.delete(k)};
 const ctx=vm.createContext({console,Date,JSON,Number,String,Array,Object,encodeURIComponent,decodeURIComponent,
@@ -20,6 +21,7 @@ ctx.mfApi_=(path,q,p)=>{
  assert(!JSON.stringify(q).includes('synthetic-test-key'));
  if(path==='/accessible_offices')return{accessible_offices:[office]};
  if(path==='/offices')return structuredClone(office);
+ if(path==='/term_settings')return{term_settings:[term]};
  if(path==='/accounts')return{accounts:context.accounts};
  if(path==='/taxes')return{taxes:context.taxes};
  if(path==='/connected_accounts')return{connected_accounts:context.connectedAccounts};
@@ -52,5 +54,6 @@ reset();d=ctx.mfPrepareJournal(input,'token');mode='timeout';assert.equal(ctx.mf
 reset();d=ctx.mfPrepareJournal(input,'token');mode='lost-response';assert.equal(ctx.mfConfirmJournal(d.id,true,'token').state,'uncertain');assert.equal(ctx.mfCheckResult(transaction.id,'token').state,'verified');assert.equal(posts,1,'response loss reconciles without retry');
 reset();d=ctx.mfPrepareJournal(input,'token');mode='mismatch';assert.equal(ctx.mfConfirmJournal(d.id,true,'token').state,'mismatch');assert.equal(ledger.get(transaction.id).state,'submitted');assert.equal(posts,1);
 reset();const j=journalFor({transaction_id:transaction.id,transaction_date:transaction.date,account_id:'expense',tax_id:'tax',invoice_kind:input.invoiceKind,remark:input.remark});d=ctx.mfPrepareJournal(input,'token');assert.equal(ctx.mfVerifiedJournal_(j,d),true);j.branches[0].creditor.value--;assert.equal(ctx.mfVerifiedJournal_(j,d),false);
+reset();term.tax_method='FREE';d=ctx.mfPrepareJournal({...input,taxId:'__FREE__'},'token');assert.equal(d.taxMethod,'FREE');assert.equal(d.payload.tax_id,undefined);let freeJournal=journalFor(d.payload);freeJournal.branches[0].debitor.tax_id=null;freeJournal.branches[0].debitor.tax_name='対象外';freeJournal.branches[0].debitor.invoice_kind='INVOICE_KIND_NONE';assert.equal(ctx.mfVerifiedJournal_(freeJournal,d),true);freeJournal.branches[0].debitor.tax_id='taxable';freeJournal.branches[0].debitor.tax_name='課税仕入10%';assert.equal(ctx.mfVerifiedJournal_(freeJournal,d),false);assert.throws(()=>ctx.mfPrepareJournal(input,'token'),/免税設定/);term.tax_method='SIMPLE';
 mode='http';assert.throws(()=>ctx.mfHttp_('https://example.com',{}),e=>!e.message.includes('never expose')&&e.message.includes('MF_HTTP_500'));mode='network';assert.throws(()=>ctx.mfHttp_('https://example.com',{}),e=>!e.message.includes('credential-in-exception'));
 console.log('MF accounting: authentication, office isolation, key non-disclosure, ID encoding, preview, changes, duplicate blocking, durable attempt barrier, response loss, mismatch and read-back reconciliation passed.');
