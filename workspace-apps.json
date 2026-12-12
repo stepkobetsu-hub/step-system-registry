@@ -152,6 +152,11 @@
       "利用者向けURL": "https://stepkobetsu-hub.github.io/teacher_schedule/winter_teacher.html"
     },
     {
+      "正式名称": "Kfront-リコーリース登録アプリ",
+      "状態": "本番公開（クラウド認証・コレクト登録連携は設定待ち）",
+      "利用者向けURL": "https://step-kfront.mintcocoajasmine.chatgpt.site/"
+    },
+    {
       "正式名称": "請求システム",
       "状態": "**本番使用中（学費計算・請求データ作成）**",
       "利用者向けURL": "https://script.google.com/macros/s/AKfycbxzkE1tQRyB_Ca4bfPKYWIkpTukIVPMWKf2ETE7yN7qROJk0VyOlvxaJ9GGI5p-6pGb/exec<br>**料金特別調整:** https://script.google.com/macros/s/AKfycbxzkE1tQRyB_Ca4bfPKYWIkpTukIVPMWKf2ETE7yN7qROJk0VyOlvxaJ9GGI5p-6pGb/exec?page=adjustments"
