@@ -5487,9 +5487,15 @@ applyAssetInfo = function(item) {
   const previousOrganize=organizeEntryImport;
   organizeEntryImport=function(items){
     const list=previousOrganize(items);
-    const existing=list.findIndex(item=>item.ID===record.ID||item['利用者向けURL']===record['利用者向けURL']);
-    if(existing>=0)list[existing]=Object.assign({},list[existing],record);
-    else{
+    const existing=list.findIndex(item=>item.ID===record.ID||
+      item['システム名']===record['正式名称']||item['システム名']===record['システム名']||
+      item['利用者向けURL']==='https://stepkobetsu-hub.github.io/invoice-pdf/debit-failure/'||
+      item['利用者向けURL']===record['利用者向けURL']);
+    if(existing>=0){
+      const updated=Object.assign({},list[existing],record);
+      if(updated['GitHub URL']==='https://github.com/stepkobetsu-hub/invoice-pdf')delete updated['GitHub URL'];
+      list[existing]=updated;
+    }else{
       const billing=list.findIndex(item=>item.ID==='billing');
       list.splice(billing<0?list.length:billing+1,0,Object.assign({},record));
     }
