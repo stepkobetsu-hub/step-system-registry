@@ -3170,7 +3170,7 @@ appendDailyLinks=function(item,article){
     const section=el('section','daily-links');
     section.append(el('h3','','日常利用'));
     if(isManagement(item)){
-      section.append(linkRow('料金特別調整を開く',billingUrl+'?page=adjustments'),linkRow('請求システムを開く',billingUrl));
+      section.append(linkRow('料金特別調整を開く',billingUrl+'?page=adjustments'),linkRow('請求システムを開く',billingUrl),linkRow('引落不能・振込案内を開く',billingUrl+'/withdrawal-failed.html'));
     }else{
       section.append(linkRow('請求書作成システムを開く',deliveryUrl));
     }
@@ -5466,6 +5466,35 @@ applyAssetInfo = function(item) {
  const base=organizeEntryImport;
  organizeEntryImport=function(items){const list=base(items);const i=list.findIndex(x=>x.ID===record.ID||x['システム名']===record['システム名']||x['利用者向けURL']===record['利用者向けURL']);if(i<0)list.push(Object.assign({},record));else list[i]=Object.assign({},list[i],record);return list;};
  CARD_ANCHORS.unshift(['配布物・資料','staff-documents']);
+})();
+</script>
+<script id="withdrawal-failed-card-20261213">
+(() => {
+  const record={
+    'ID':'withdrawal-failed',
+    'システム名':'引落不能・振込案内作成',
+    '正式名称':'STEP 引落不能・振込案内作成',
+    '分類':'請求・会計',
+    '状態':'管理者向け公開',
+    '利用者':'請求管理の権限を持つ管理者',
+    '概要':'リコーリースの引落結果TXTから引落不能を抽出し、マネーフォワードの請求書原本とGoogleの既存帳票から、明細PDFと宛名・振込案内PDFを作成します。入金済みは通常出力から除外します。',
+    '利用者向けURL':'https://step-billing.mintcocoajasmine.chatgpt.site/withdrawal-failed.html',
+    '関連カード':['請求システム','生徒マスタ'],
+    '確認日':'2026年12月13日',
+    '確認状況':'12月分の印刷検証で請求書4件・振込案内3世帯分を生成。窓付き封筒に合う宛名座標に合わせ、番号、ロゴ、金額、手数料注記の出力を調整。'
+  };
+  CARD_ANCHORS.unshift([record['システム名'],record.ID]);
+  const previousOrganize=organizeEntryImport;
+  organizeEntryImport=function(items){
+    const list=previousOrganize(items);
+    const existing=list.findIndex(item=>item.ID===record.ID||item['利用者向けURL']===record['利用者向けURL']);
+    if(existing>=0)list[existing]=Object.assign({},list[existing],record);
+    else{
+      const billing=list.findIndex(item=>item.ID==='billing');
+      list.splice(billing<0?list.length:billing+1,0,Object.assign({},record));
+    }
+    return list;
+  };
 })();
 </script>
 </body>
