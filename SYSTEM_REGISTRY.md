@@ -2006,3 +2006,14 @@ Yahoo宛ての生徒QR入退室・STEP配信通知をPostmarkに移行。本番Q
 - 検証：JavaScript構文、元タブ復帰・閉じた場合のフォールバック・HTTPS以外拒否の模擬確認、設定起動メッセージの正規origin許可・他originと子フレーム拒否を確認。スマホ実機で設定画面への遷移は未確認。
 - 権限の追加要求はせず、既存のメガポン本体origin内でのみ連携。パスワード・トークンは台帳に記載しない。
 - TV版APK v0.4.1は別配布のまま。ループ再生は未実装で継続課題。
+
+## STEP KKT（かかって）
+
+- ID: `step-kkt`
+- 分類: 生徒・指導管理／本番（2026-12-20）
+- 統合トップ: https://step-kanji.mintcocoajasmine.chatgpt.site/
+- 教材: 漢字・計算・英単語（小学生・中学生向け）
+- 生徒用入口: https://stepkobetsu-hub.github.io/step-hub/
+- スタッフ用入口: https://stepkobetsu-hub.github.io/seiseki-kanri/
+- 入口は一般公開し、学習記録・先生用画面はSTEPの認証で保護する。認証情報は台帳に記載しない。
+- 管理・公開基盤: ChatGPT Sites。システム台帳（Google Sheet）のIDと統合トップURLを正本として、同一アプリを重複登録しない。
