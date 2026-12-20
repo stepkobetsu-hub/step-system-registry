@@ -5537,5 +5537,42 @@ applyAssetInfo = function(item) {
   };
 })();
 </script>
+<script id="step-kkt-card-20261220">
+(function(){
+  const record={
+  "ID": "step-kkt",
+  "システム名": "STEP KKT（かかって）",
+  "正式名称": "STEP KKT（かかって）",
+  "分類": "生徒・指導管理",
+  "状態": "本番",
+  "概要": "小学生・中学生向けの漢字・計算・英単語の基礎学力トレーニング。学習成果、王冠・コイン、苦手単元とヒント後の自力正解を確認できます。",
+  "利用者": "生徒・講師・管理者",
+  "運用担当": "管理者",
+  "利用者向けURL": "https://step-kanji.mintcocoajasmine.chatgpt.site/",
+  "関連システム": "生徒マスタ／講師マスター／STEP塾生アプリ／スタッフ用アプリ",
+  "共有用途": "生徒・スタッフへ統合トップURLを共有。先生用はアプリ内から開く。",
+  "注意事項": "入口は一般公開。個人の学習記録・先生用はSTEP認証で保護。秘密情報は台帳に記録しない。",
+  "更新日": "2026-12-20",
+  "確認状況": "統合トップ公開。生徒用・スタッフ用アプリへのリンク登録。",
+  "保存基盤": "ChatGPT Sites",
+  "主要機能": "漢字読み書き、計算、英単語、学習成果、先生用管理",
+  "関連カード": [
+    "生徒マスタ",
+    "STEP塾生アプリ（step-hub）",
+    "成績管理"
+  ]
+};
+  const matches=item=>item.ID===record.ID||['STEP KKT（かかって）','STEP KKT','STEP学習教室'].includes(String(item['システム名']||'').trim())||String(item['利用者向けURL']||'').replace(/\/+$/,'')===record['利用者向けURL'].replace(/\/+$/,'');
+  if(!CARD_ANCHORS.some(pair=>pair[1]===record.ID))CARD_ANCHORS.unshift([record['システム名'],record.ID]);
+  const previous=organizeEntryImport;
+  organizeEntryImport=function(items){
+    const list=previous(items);
+    const existing=list.findIndex(matches);
+    if(existing<0){list.push(Object.assign({},record));return list;}
+    list[existing]=Object.assign({},list[existing],record);
+    return list.filter((item,index)=>index===existing||!matches(item));
+  };
+})();
+</script>
 </body>
 </html>
