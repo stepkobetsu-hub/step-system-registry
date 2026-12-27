@@ -5574,5 +5574,61 @@ applyAssetInfo = function(item) {
   };
 })();
 </script>
+<style>
+#system-entrance-exam-links .entrance-exam-public{display:flex;align-items:center;justify-content:center;min-height:52px;padding:12px 14px;background:#145fc1;color:white;border-radius:12px;text-decoration:none;font-size:1.05rem;font-weight:800;text-align:center;line-height:1.45}
+#system-entrance-exam-links .entrance-exam-public:hover{background:#0e4896}
+#system-entrance-exam-links .entrance-exam-secondary{display:block;padding:10px 12px;margin-top:8px;border:1px solid #b9cbe0;border-radius:10px;color:#174e8d;background:#f2f7ff;text-decoration:none;font-weight:700;text-align:center;line-height:1.45}
+#system-entrance-exam-links .entrance-exam-secondary:hover{background:#e3efff}
+#system-entrance-exam-links a:focus-visible{outline:3px solid #d97706;outline-offset:2px}
+</style>
+<script id="entrance-exam-links-card-20261227">
+(() => {
+  const record = {
+    'ID':'entrance-exam-links',
+    'システム名':'入試過去問題',
+    '正式名称':'入試過去問題',
+    '分類':'生徒・指導管理',
+    '状態':'本番使用中',
+    '利用者':'先生・講師・スタッフ',
+    '概要':'公立高校入試の過去問題は愛知全県模試のページから閲覧。私立高校・その他の過去問題はスタッフ用アプリ内のGoogle Driveリンクから閲覧します。',
+    '利用者向けURL':'https://stepkobetsu-hub.github.io/seiseki-kanri/#entranceExamCard',
+    '公立入試URL':'https://zenkenmoshi.jp/past-exam/',
+    'GitHub URL':'https://github.com/stepkobetsu-hub/seiseki-kanri',
+    '正本ファイル':'index.html（スタッフ用アプリ）',
+    '保存基盤':'公立：外部公開ページ／私立等：指定Google Driveフォルダ',
+    '注意事項':'Driveの既存共有権限で閲覧を制御。塾生アプリには追加しない。定期テストの過去問保管DB・スキャン機能とは別。',
+    '確認日':'2026年12月27日'
+  };
+  const isEntranceExam = item => item && (item.ID === record.ID || item['システム名'] === record['システム名'] || item['正式名称'] === record['正式名称']);
+  CARD_ANCHORS.unshift([record['システム名'], record.ID]);
+  const previousOrganize = organizeEntryImport;
+  organizeEntryImport = function(items) {
+    // The legacy 過去問 matcher is for the existing scan/DB card only.
+    const list = previousOrganize(items.filter(item => !isEntranceExam(item)));
+    return list.filter(item => !isEntranceExam(item)).concat({...record});
+  };
+  const previousConfirmed = applyConfirmedInfo;
+  applyConfirmedInfo = function(item) {
+    return isEntranceExam(item) ? item : previousConfirmed(item);
+  };
+  const previousAssets = applyAssetInfo;
+  applyAssetInfo = function(item) {
+    return isEntranceExam(item) ? item : previousAssets(item);
+  };
+  const previousDaily = appendDailyLinks;
+  appendDailyLinks = function(item, article) {
+    if (!isEntranceExam(item)) return previousDaily(item, article);
+    const section = el('section','daily-links');
+    const primary = el('a','entrance-exam-public','公立高校入試の過去問題を開く ↗');
+    primary.href = record['公立入試URL'];
+    primary.target = '_blank';
+    primary.rel = 'noopener noreferrer';
+    const secondary = el('a','entrance-exam-secondary','私立高校・その他（スタッフ用アプリ／Google Drive）');
+    secondary.href = record['利用者向けURL'];
+    section.append(primary,secondary);
+    article.append(section);
+  };
+})();
+</script>
 </body>
 </html>
