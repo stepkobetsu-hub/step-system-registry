@@ -5575,10 +5575,10 @@ applyAssetInfo = function(item) {
 })();
 </script>
 <style>
-#system-entrance-exam-links .entrance-exam-public{display:flex;align-items:center;justify-content:center;min-height:52px;padding:12px 14px;background:#145fc1;color:white;border-radius:12px;text-decoration:none;font-size:1.05rem;font-weight:800;text-align:center;line-height:1.45}
-#system-entrance-exam-links .entrance-exam-public:hover{background:#0e4896}
-#system-entrance-exam-links .entrance-exam-secondary{display:block;padding:10px 12px;margin-top:8px;border:1px solid #b9cbe0;border-radius:10px;color:#174e8d;background:#f2f7ff;text-decoration:none;font-weight:700;text-align:center;line-height:1.45}
-#system-entrance-exam-links .entrance-exam-secondary:hover{background:#e3efff}
+#system-entrance-exam-links .daily-links .link-row:has(a[href="https://zenkenmoshi.jp/past-exam/"]){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:#edf5ff;border-radius:12px;padding:8px;border:1px solid #bdd4f4}
+#system-entrance-exam-links .daily-links .link-row:has(a[href="https://zenkenmoshi.jp/past-exam/"]) .link-name{grid-column:1/-1;color:#124e9b;font-weight:800}
+#system-entrance-exam-links .daily-links .link-row:has(a[href="https://zenkenmoshi.jp/past-exam/"]) a.open{display:flex;align-items:center;justify-content:center;min-height:46px;padding:10px 12px;background:#145fc1;color:white;border-radius:9px;font-size:1rem;font-weight:800;text-align:center;line-height:1.4;white-space:normal}
+#system-entrance-exam-links .daily-links .link-row:has(a[href="https://zenkenmoshi.jp/past-exam/"]) a.open:hover{background:#0e4896}
 #system-entrance-exam-links a:focus-visible{outline:3px solid #d97706;outline-offset:2px}
 </style>
 <script id="entrance-exam-links-card-20261227">
@@ -5619,12 +5619,11 @@ applyAssetInfo = function(item) {
   appendDailyLinks = function(item, article) {
     if (!isEntranceExam(item)) return previousDaily(item, article);
     const section = el('section','daily-links');
-    const primary = el('a','entrance-exam-public','公立高校入試の過去問題を開く ↗');
-    primary.href = record['公立入試URL'];
-    primary.target = '_blank';
-    primary.rel = 'noopener noreferrer';
-    const secondary = el('a','entrance-exam-secondary','私立高校・その他（スタッフ用アプリ／Google Drive）');
-    secondary.href = record['利用者向けURL'];
+    section.append(el('h3','','日常利用'));
+    const primary = linkRow('公立高校入試の過去問題',record['公立入試URL']);
+    primary.querySelector('a.open').textContent = '公立入試を開く ↗';
+    const secondary = linkRow('私立高校・その他（スタッフ用アプリ／Google Drive）',record['利用者向けURL']);
+    secondary.querySelector('a.open').textContent = '開く';
     section.append(primary,secondary);
     article.append(section);
   };
