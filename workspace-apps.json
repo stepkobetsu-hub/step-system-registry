@@ -200,6 +200,16 @@
       "正式名称": "生徒情報検索",
       "状態": "本番使用中（詳細取得一括化・GAS v70）",
       "利用者向けURL": "https://stepkobetsu-hub.github.io/seiseki-kanri/student_directory.html"
+    },
+    {
+      "ID": "entrance-exam-links",
+      "正式名称": "入試過去問題",
+      "システム名": "入試過去問題",
+      "状態": "本番使用中（先生・講師向け）",
+      "利用者向けURL": "https://stepkobetsu-hub.github.io/seiseki-kanri/#entranceExamCard",
+      "概要": "公立高校入試の過去問・私立高校やその他のGoogle Drive過去問をスタッフ用アプリから閲覧",
+      "分類": "生徒・指導管理",
+      "利用者": "先生・講師・スタッフ"
     }
   ]
 }
