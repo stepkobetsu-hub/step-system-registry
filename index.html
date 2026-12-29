@@ -5629,5 +5629,51 @@ applyAssetInfo = function(item) {
   };
 })();
 </script>
+<script id="step-scanner-android-card-20261230">
+(() => {
+  'use strict';
+  const record = {
+    'ID':'step-scanner-android',
+    'システム名':'STEPスキャナー（Android）',
+    '正式名称':'STEPスキャナー（Android）',
+    '分類':'管理・運営',
+    '状態':'配布中 v1.9.9',
+    '利用者':'塾長・管理者（指定Googleアカウント）',
+    '概要':'書類撮影・PDF化、切り抜き、回転、拡大、並べ替え、複数ページ選択、下書き、ファイル名の自動候補、Google Driveへの保存を行うAndroid専用アプリ。過去問スキャナーとは別のアプリ。',
+    '利用者向けURL':'https://drive.google.com/file/d/1LedkxRnvqDsRbyPUkkha3QNjsZgVm1iV/view?usp=drivesdk',
+    '管理者向けURL':'https://stepkobetsu-hub.github.io/seiseki-kanri/#stepScannerAndroidCard',
+    '保存基盤':'Android端末内下書き＋指定Google Driveフォルダ',
+    '最新版の場所':'Google Driveのアクセス制限付き署名済みAPK（v1.9.9、versionCode 19）',
+    '正本ファイル':'STEP-Scanner-source-v1.9.9.zip（所有者の保存済みファイル）',
+    '更新方法':'APKをダウンロードし、現在のアプリを削除せず上書きインストール。net.stepedu.scannerのパッケージ名・固定署名を維持してversionCodeを増やす。',
+    '注意事項':'指定Googleアカウントによる認証を使用。APKのGoogle Drive共有は所有者限定のまま。Googleアカウント情報や署名秘密鍵は公開台帳に含めない。',
+    '確認済み事項':['署名済みAPKのバージョン・固定署名','既存機能の単体テスト','複数ページ削除・残りの順番維持・全選択の処理','Drive配布ファイルのMD5一致'],
+    '未確認項目':['v1.9.9のスマートフォン実機での複数選択・一括削除・ドラッグ'],
+    '確認日':'2026-12-30'
+  };
+  const matches = item => item && (item.ID === record.ID || item['システム名'] === record['システム名']);
+  CARD_ANCHORS.unshift([record['システム名'], record.ID]);
+  const previousOrganize = organizeEntryImport;
+  organizeEntryImport = function(items) {
+    const list = previousOrganize(items.filter(item => !matches(item)));
+    return list.filter(item => !matches(item)).concat({...record});
+  };
+  const previousConfirmed = applyConfirmedInfo;
+  applyConfirmedInfo = item => matches(item) ? item : previousConfirmed(item);
+  const previousAssets = applyAssetInfo;
+  applyAssetInfo = item => matches(item) ? item : previousAssets(item);
+  const previousDaily = appendDailyLinks;
+  appendDailyLinks = function(item, article) {
+    if (!matches(item)) return previousDaily(item, article);
+    const section = el('section','daily-links');
+    section.append(el('h3','','日常利用'));
+    const primary = linkRow('Android版 APK・v1.9.9（Google Drive閲覧権限が必要）',record['利用者向けURL']);
+    primary.querySelector('a.open').textContent = '最新版 APK をダウンロード ↗';
+    section.append(primary);
+    section.append(linkRow('スタッフ用アプリ',record['管理者向けURL']));
+    article.append(section);
+  };
+})();
+</script>
 </body>
 </html>
