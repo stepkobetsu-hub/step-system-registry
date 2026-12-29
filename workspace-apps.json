@@ -7,6 +7,11 @@
       "利用者向けURL": "https://stepkobetsu-hub.github.io/seiseki-kanri/#entranceExamCard"
     },
     {
+      "正式名称": "STEPスキャナー（Android）",
+      "状態": "配布中 v1.9.9",
+      "利用者向けURL": "https://drive.google.com/file/d/1LedkxRnvqDsRbyPUkkha3QNjsZgVm1iV/view?usp=drivesdk"
+    },
+    {
       "正式名称": "CamScanner → Google Drive コピー",
       "状態": "要確認（自動コピー未稼働）",
       "利用者向けURL": "https://www.camscanner.com/file/recent"
