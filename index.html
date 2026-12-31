@@ -5637,18 +5637,18 @@ applyAssetInfo = function(item) {
     'システム名':'STEPスキャナー（Android）',
     '正式名称':'STEPスキャナー（Android）',
     '分類':'管理・運営',
-    '状態':'配布中 v2.0.1',
+    '状態':'配布中 v2.0.2',
     '利用者':'塾長・管理者（指定Googleアカウント）',
-    '概要':'書類撮影・PDF化、切り抜き、回転、拡大、並べ替え、複数ページ選択、下書き、店名・税込合計の自動命名（処理中表示付き）、Google Driveへの保存を行うAndroid専用アプリ。過去問スキャナーとは別のアプリ。',
-    '利用者向けURL':'https://drive.google.com/file/d/1Q2CVyVyxTZBGx_C2nULCxl3nabTdi1TE/view?usp=drivesdk',
+    '概要':'書類撮影・PDF化、切り抜き、回転、拡大、並べ替え、複数ページ選択、下書き、店名・税込合計の自動命名（処理中表示、金額欄拡大再読み取り、内税・小計・決済額の照合）、Google Driveへの保存を行うAndroid専用アプリ。過去問スキャナーとは別のアプリ。',
+    '利用者向けURL':'https://drive.google.com/file/d/1ShW2IIrpkYuzONnnbIrNNQNJDJA-wzOT/view?usp=drivesdk',
     '管理者向けURL':'https://stepkobetsu-hub.github.io/seiseki-kanri/#stepScannerAndroidCard',
     '保存基盤':'Android端末内下書き＋指定Google Driveフォルダ',
-    '最新版の場所':'Google Driveのアクセス制限付き署名済みAPK（v2.0.1、versionCode 21）',
-    '正本ファイル':'STEP-Scanner-source-v2.0.1.zip（所有者の保存済みファイル）',
+    '最新版の場所':'Google Driveのアクセス制限付き署名済みAPK（v2.0.2、versionCode 22）',
+    '正本ファイル':'STEP-Scanner-source-v2.0.2.zip（所有者の保存済みファイル）',
     '更新方法':'APKをダウンロードし、現在のアプリを削除せず上書きインストール。net.stepedu.scannerのパッケージ名・固定署名を維持してversionCodeを増やす。',
     '注意事項':'指定Googleアカウントによる認証を使用。APKのGoogle Drive共有は所有者限定のまま。Googleアカウント情報や署名秘密鍵は公開台帳に含めない。',
-    '確認済み事項':['署名済みAPKのバージョン・固定署名','命名33件・命名ポリシー15件・タイトル進捗14件のテスト','複数ページ削除・残りの順番維持・全選択の処理','Drive配布ファイルのMD5一致'],
-    '未確認項目':['スマートフォン実機での複数選択・一括削除・ドラッグ','v2.0.1のスマートフォン実機でのタイトル進捗表示（v2.0.0自動命名はユーザーから成功報告あり）'],
+    '確認済み事項':['署名済みAPKのバージョン・固定署名','命名33件・命名ポリシー15件・タイトル進捗14件・レシート金額復元27件のテスト','複数ページ削除・残りの順番維持・全選択の処理','Drive配布ファイルのMD5一致'],
+    '未確認項目':['スマートフォン実機での複数選択・一括削除・ドラッグ','v2.0.2の実機Google OCR（v2.0.1でセリア775円の金額欠落報告あり、修正後の確認待ち）'],
     '確認日':'2026-12-31'
   };
   const matches = item => item && (item.ID === record.ID || item['システム名'] === record['システム名']);
@@ -5667,7 +5667,7 @@ applyAssetInfo = function(item) {
     if (!matches(item)) return previousDaily(item, article);
     const section = el('section','daily-links');
     section.append(el('h3','','日常利用'));
-    const primary = linkRow('Android版 APK・v2.0.1（Google Drive閲覧権限が必要）',record['利用者向けURL']);
+    const primary = linkRow('Android版 APK・v2.0.2（Google Drive閲覧権限が必要）',record['利用者向けURL']);
     primary.querySelector('a.open').textContent = '最新版 APK をダウンロード ↗';
     section.append(primary);
     section.append(linkRow('スタッフ用アプリ',record['管理者向けURL']));
